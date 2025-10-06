@@ -4,8 +4,7 @@ COLLATE utf8mb4_unicode_ci;
 
 USE ya_mal_alshame;
 
--- new
-
+-- n
 -- table roles 
 CREATE TABLE IF NOT EXISTS roles(
     id INT AUTO_INCREMENT PRIMARY KEY,
