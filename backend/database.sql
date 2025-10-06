@@ -4,7 +4,7 @@ COLLATE utf8mb4_unicode_ci;
 
 USE ya_mal_alshame;
 
-
+-- new
 
 -- table roles 
 CREATE TABLE IF NOT EXISTS roles(
