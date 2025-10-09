@@ -64,3 +64,133 @@ CREATE TABLE IF NOT EXISTS produits(
     -- Clé étrangère vers la table categories
     FOREIGN KEY (categorie_id) REFERENCES categories(id) ON DELETE RESTRICT ON UPDATE CASCADE
 );
+
+
+-- table commande c'est le tableau apres le panier 
+CREATE IF NOT EXISTS commandes(
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    numero_commande VARCHAR(50) NOT NULL,
+    user_id INT NOT NULL,
+    adresse_livraison TEXT,
+
+    -- montants
+    sous_total DECIMAL(10,2) NOT NULL CHECK (sous_total >= 0),
+    frais_livraison DECIMAL(10,2) DEFAULT 0 CHECK (frais_livraison >= 0),
+    code_promo_utiliser VARCHAR(50) NULL,
+    montants_reduction DECIMAL(10,2) DEFAULT 0 CHECK (montants_reduction >= 0),
+    total_prix DECIMAL (10,2) NOT NULL CHECK (total_prix >= 0),
+
+    --status
+    status ENUM('en_attente', 'payee',  'en_livraison', 'annulee') DEFAULT 'en_attente',
+    type_commande ENUM('livraison', 'a_emporter', 'sur_place') NOT NULL,
+
+    instructions_speciales TEXT NULL,
+
+    -- Gestion des annulations
+    est_annulee BOOLEAN DEFAULT FALSE,
+    annulee_par ENUM('client', 'admin') NULL,
+    annulee_par_user_id INT NULL,
+    date_annulation DATETIME NULL,
+
+    -- Dates
+    date_commande DATETIME DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    -- Clés étrangères
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+    FOREIGN KEY (annulee_par_user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- tablea details commandes pour faire un point sur
+-- la quantité of chaque produit dans le commande (pannier)
+CREATE TABLE IF NOT EXISTS details_commandes(
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    commande_id INT NOT NULL,
+    produit_id INT NOT NULL,
+    nom_produit VARCHAR(200),
+    quantite INT NOT NULL CHECK (quantite > 0),
+    prix_unitaire DECIMAL(10,2) NOT NULL CHECK (prix_unitaire >= 0),
+    sous_total DECIMAL(10,2) NOT NULL CHECK (sous_total >= 0),
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE CASCADE,
+    FOREIGN KEY (produit_id) REFERENCES produits(id) ON DELETE CASCADE
+    
+);
+
+
+-- Table des paiements/transactions
+CREATE TABLE IF NOT EXISTS paiements(
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    commande_id INT NOT NULL,
+    
+    -- Informations du paiement
+    montant DECIMAL(10,2) NOT NULL CHECK (montant > 0),
+    methode_paiement ENUM('carte_bancaire_en_ligne', 'especes') NOT NULL,
+    statut ENUM('en_attente', 'reussi', 'echoue', 'rembourse', 'annule') DEFAULT 'en_attente',
+    
+    -- Références externes (Stripe, PayPal, etc.)
+    transaction_id VARCHAR(255) NULL UNIQUE COMMENT 'ID de la passerelle de paiement',
+    reference_externe VARCHAR(255) NULL COMMENT 'Numéro de transaction banque/passerelle',
+    
+    -- Informations de remboursement
+    est_remboursement BOOLEAN DEFAULT FALSE,
+    paiement_original_id INT NULL COMMENT 'Si remboursement, ID du paiement original',
+    montant_rembourse DECIMAL(10,2) DEFAULT 0,
+    date_remboursement DATETIME NULL,
+    raison_remboursement TEXT NULL,
+    
+    -- Détails supplémentaires
+    message_erreur TEXT NULL COMMENT 'Si échec, raison d',
+    note TEXT NULL COMMENT 'Notes internes',
+
+    -- Dates
+    date_paiement DATETIME DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    -- Clés étrangères
+    FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE RESTRICT,
+    FOREIGN KEY (paiement_original_id) REFERENCES paiements(id) ON DELETE SET NULL,
+
+);
+
+
+-- Table panier
+CREATE TABLE IF NOT EXISTS panier(
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL UNIQUE,
+    
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    -- Clé étrangère
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+
+-- Table des items du panier 
+-- c'est comme details_commandes 
+-- stocker que le panier contient combien de pizza et coca par exemple
+-- mais là c'est temporaire et modifiable 
+CREATE TABLE IF NOT EXISTS panier_items(
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    panier_id INT NOT NULL,
+    produit_id INT NOT NULL,
+    nom_produit VARCHAR(200) NOT NULL,
+    quantite INT NOT NULL CHECK (quantite > 0),
+    prix_unitaire DECIMAL(10,2) NOT NULL CHECK (prix_unitaire >= 0),
+    
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    -- Clés étrangères
+    FOREIGN KEY (panier_id) REFERENCES panier(id) ON DELETE CASCADE,
+    FOREIGN KEY (produit_id) REFERENCES produits(id) ON DELETE CASCADE,
+    
+    -- Un produit ne peut être qu'une seule fois dans le même panier
+    UNIQUE KEY unique_panier_produit (panier_id, produit_id)
+
+);
