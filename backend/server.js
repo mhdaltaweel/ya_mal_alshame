@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express');
-// CROS Cross Origin Resource Sharing 
-const cros = require('cors');
+// CORS Cross Origin Resource Sharing
+const cors = require('cors');
 // les route liées a l'auth (login , register , logout , etc)
 const authRoutes = require('./routes/authRoutes');
 const app = express();
@@ -63,6 +63,6 @@ const PORT = process.env.PORT || 5000;
 // Lance le serveur et écoute sur le port spécifié
 app.listen(PORT, () => {
   // Affiche des messages de confirmation dans la console
-  console.log('Serveur démarré sur le port ${PORT}');
-  console.log('Environnement: ${process.env.NODE_ENV}');
+  console.log(`Serveur démarré sur le port ${PORT}`);
+  console.log(`Environnement: ${process.env.NODE_ENV}`);
 });

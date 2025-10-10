@@ -134,3 +134,23 @@ exports.getMe = async(req,res) =>{
         });
     }
 };
+
+// logOut 
+exports.logout = async (req, res) => {
+    try {
+        // Avec JWT, le logout est principalement géré côté client (font ent)
+        // Cette route permet de logger l'événement et de confirmer la déconnexion
+        res.status(200).json({
+            success: true,
+            message: 'Déconnexion réussie'
+        });
+    } catch (error) {
+        console.error('Erreur lors de la déconnexion :', error);
+        res.status(500).json({
+            success: false,
+            message: 'Erreur serveur'
+        });
+    }
+};
+
+//mot de passe oblie - update profile - get profile
