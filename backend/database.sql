@@ -45,11 +45,11 @@ CREATE TABLE IF NOT EXISTS categories(
     id INT AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(100) NOT NULL UNIQUE,
     description TEXT NULL,
-    image VARCHAR(255) NULL,
+    image VARCHAR(500) NULL,
     ordre_affichage INT DEFAULT 0,
     est_actif BOOLEAN DEFAULT TRUE
 
-);
+)ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table produits
 CREATE TABLE IF NOT EXISTS produits(
@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS produits(
     nom VARCHAR(200) NOT NULL,
     description TEXT NOT NULL,
     prix DECIMAL(10,2) NOT NULL CHECK (prix > 0),
-    image VARCHAR(255) NULL,
+    image VARCHAR(500) NULL,
     categorie_id INT NOT NULL,
     est_disponible BOOLEAN DEFAULT TRUE,
     ordre_affichage INT DEFAULT 0,

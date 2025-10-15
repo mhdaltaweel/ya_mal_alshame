@@ -4,6 +4,9 @@ const express = require('express');
 const cors = require('cors');
 // les route liées a l'auth (login , register , logout , etc)
 const authRoutes = require('./routes/authRoutes');
+// route categorie
+const categorieRoutes = require('./routes/categoryRoutes');
+const produitRoutes = require('./routes/produitRoutes');
 const app = express();
 
 // ============================================
@@ -30,6 +33,10 @@ app.use(express.urlencoded({ extended: true }));
 // Toutes les routes définies dans authRoutes seront préfixées par /api/auth
 // Exemple : si authRoutes contient /login, l'URL complète sera /api/auth/login
 app.use('/api/auth', authRoutes);
+// rotute categorie 
+app.use('/api/categories',categorieRoutes);
+// route produit
+app.use('/api/produits',produitRoutes);
 
 
 
