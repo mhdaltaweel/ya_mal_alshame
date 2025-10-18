@@ -6,7 +6,8 @@ exports.getAllCategoriesWithPlatCount = async (req, res) => {
         const categories = await Category.findAllCategoriesWithProduitsCount();
         res.status(200).json({
             success:true,
-            count:categories.length
+            count:categories.length,
+            data: categories
         });
     } catch (error) {
         console.error('error lors de la recupreation des categories',error);

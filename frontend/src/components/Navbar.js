@@ -23,6 +23,10 @@ const Navbar = () => {
           <li className="navbar-item">
             <Link to="/" className="navbar-link">Accueil</Link>
           </li>
+          <li className="navbar-item">
+            <Link to="/menu" className="navbar-link">Menu</Link>
+          </li>
+          
 
           {isAuthenticated ? (
             <>

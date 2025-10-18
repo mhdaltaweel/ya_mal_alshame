@@ -12,7 +12,8 @@ exports.getAllProduits = async (req,res) => {
         }
         res.status(200).json({
             success: true,
-            count: produit.length
+            count: produit.length,
+            data: produit
         });
     } catch (error) {
         console.error('Erreur lors de la récupération des produit:', error);

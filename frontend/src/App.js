@@ -5,6 +5,7 @@ import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Register from './pages/Register';
 import Login from './pages/Login';
+import Menu from './pages/Menu';
 import './App.css';
 
 function App() {
@@ -25,6 +26,8 @@ function App() {
             <Route path='/' element={<Home/>}/>
             <Route path='/register' element={<Register/>}/>
             <Route path='/login' element={<Login/>}/>
+            <Route path="/menu" element={<Menu />} />
+
           </Routes>
         </div>
       </Router>

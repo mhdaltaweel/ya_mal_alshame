@@ -56,9 +56,9 @@ class Produit{
         FROM produits p
         INNER JOIN categories c ON p.categorie_id = c.id
         WHERE p.nom LIKE ? AND p.est_disponible = TRUE AND c.est_actif = TRUE
-        ORDER p.id ASC
+        ORDER BY p.id ASC
         `;
-        const [rows] = await db.execute(query,[`%${searchTerm}$%`]);
+        const [rows] = await db.execute(query,[`%${searchTerm}%`]);
         return rows;
     }
 

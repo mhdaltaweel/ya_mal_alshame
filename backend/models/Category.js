@@ -45,9 +45,9 @@ class Category {
         const query =`
         select c.id , c.nom , c.image , c.ordre_affichage,
         count(p.id) as nombre_produit
-        from categorie c
-        LEFT JOIN produits p ON c.id = p.categorie_id AND est_disponible = TRUE
-        WHERE c.est_disponible = TRUE
+        from categories c
+        LEFT JOIN produits p ON c.id = p.categorie_id AND p.est_disponible = TRUE
+        WHERE c.est_actif = TRUE
         GROUP BY c.id ORDER BY c.ordre_affichage ASC
         `;
         const [rows] = await db.execute(query);
