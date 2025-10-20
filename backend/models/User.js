@@ -10,7 +10,7 @@ class User {
         const hashedPassword = await bcrypt.hash(password,10);
 
         const query = `
-        INSERT INTO users (nom , prenom , email , telephone, password) 
+        INSERT INTO users (nom , prenom , email , telephone, password ) 
         values (?,?,?,?,?)`;
 
         const [result] = await db.execute(query , [

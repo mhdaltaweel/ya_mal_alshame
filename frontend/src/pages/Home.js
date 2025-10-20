@@ -21,9 +21,9 @@ const Home = () =>{
             <div className="hero-actions">
                 <h2>Bonjour {user?.prenom} {user?.nom} ! 👋</h2>
                 <p>Prêt à commander vos plats préférés ?</p>
-                <button className="btn btn-primary">
+                <Link to="/menu"  className="btn btn-primary">
                 Voir le menu
-            </button>
+            </Link>
             </div>
             ) : (
             <div className="hero-actions">

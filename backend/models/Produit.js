@@ -79,6 +79,19 @@ class Produit{
         return result.insertId;
     }
 
+    // verifier si un produit existe et est disponible
+    static async isAvailable(id){
+        const query =`
+            SELECT est_disponible 
+            FROM produits 
+            WHERE id = ?
+
+        `;
+
+        const [rows] = await db.execute(query , [id]);
+        return rows.length > 0 && rows[0].est_disponible === 1 ;
+    }
+
 }
 
 module.exports = Produit;
