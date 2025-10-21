@@ -1,10 +1,12 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { usePanier } from '../context/PanierContext';
 import './Navbar.css';
 
 const Navbar = () => {
   const { user, logout, isAuthenticated } = useAuth();
+  const { panier } = usePanier();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -30,6 +32,16 @@ const Navbar = () => {
 
           {isAuthenticated ? (
             <>
+              <li className="navbar-item">
+                <Link to="/panier" className="navbar-link panier-link">
+                  🛒 Panier
+                  {panier.totaux.nombre_items > 0 && (
+                    <span className="panier-badge">
+                      {panier.totaux.nombre_items}
+                    </span>
+                  )}
+                </Link>
+              </li>
               <li className="navbar-item">
                 <span className="navbar-user">Bonjour, {user?.prenom}</span>
               </li>

@@ -1,11 +1,13 @@
 //import React, { use, useContext } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider  } from './context/AuthContext';
+import { PanierProvider } from './context/PanierContext';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Register from './pages/Register';
 import Login from './pages/Login';
 import Menu from './pages/Menu';
+import Panier from './pages/Panier';
 import './App.css';
 
 function App() {
@@ -19,18 +21,21 @@ function App() {
   return (
 
     <AuthProvider>
-      <Router>
-        <div className='App'>
-          <Navbar />
-          <Routes>
-            <Route path='/' element={<Home/>}/>
-            <Route path='/register' element={<Register/>}/>
-            <Route path='/login' element={<Login/>}/>
-            <Route path="/menu" element={<Menu />} />
+      <PanierProvider>
+        <Router>
+          <div className='App'>
+            <Navbar />
+            <Routes>
+              <Route path='/' element={<Home/>}/>
+              <Route path='/register' element={<Register/>}/>
+              <Route path='/login' element={<Login/>}/>
+              <Route path="/menu" element={<Menu />} />
+              <Route path="/panier" element={<Panier />} />
 
-          </Routes>
-        </div>
-      </Router>
+            </Routes>
+          </div>
+        </Router>
+      </PanierProvider>
     </AuthProvider>
   );
 }

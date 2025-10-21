@@ -1,0 +1,253 @@
+.panier-page {
+  min-height: calc(100vh - 80px);
+  background-color: #f5f5f5;
+  padding: 40px 20px;
+}
+
+.panier-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.panier-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.panier-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: #333;
+}
+
+.btn-clear {
+  background-color: #fee;
+  border: 2px solid #fcc;
+  color: #c33;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-clear:hover:not(:disabled) {
+  background-color: #fcc;
+  border-color: #c33;
+}
+
+.btn-clear:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.panier-content {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 30px;
+}
+
+.panier-items-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.panier-items-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.panier-items-header h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+}
+
+.btn-continuer {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  transition: color 0.3s ease;
+}
+
+.btn-continuer:hover {
+  color: #764ba2;
+}
+
+.panier-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.panier-summary {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  height: fit-content;
+  position: sticky;
+  top: 100px;
+}
+
+.summary-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.summary-details {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+}
+
+.summary-row span:first-child {
+  color: #666;
+}
+
+.summary-row span:last-child {
+  font-weight: 600;
+  color: #333;
+}
+
+.summary-divider {
+  height: 1px;
+  background-color: #e0e0e0;
+  margin: 10px 0;
+}
+
+.summary-total {
+  font-size: 20px;
+  padding-top: 10px;
+  border-top: 2px solid #e0e0e0;
+}
+
+.summary-total span:first-child {
+  font-weight: 700;
+  color: #333;
+}
+
+.total-amount {
+  font-size: 28px;
+  font-weight: 700;
+  color: #667eea;
+}
+
+.btn-commander {
+  width: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 16px 32px;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 20px;
+}
+
+.btn-commander:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+}
+
+.btn-commander:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.summary-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+.summary-info p {
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.panier-empty {
+  text-align: center;
+  padding: 80px 20px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.empty-icon {
+  font-size: 80px;
+  margin-bottom: 20px;
+}
+
+.panier-empty h2 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 15px;
+}
+
+.panier-empty p {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 30px;
+}
+
+@media (max-width: 992px) {
+  .panier-content {
+    grid-template-columns: 1fr;
+  }
+
+  .panier-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .panier-header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+
+  .panier-title {
+    font-size: 24px;
+  }
+
+  .panier-items-header {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .summary-title {
+    font-size: 20px;
+  }
+
+  .total-amount {
+    font-size: 24px;
+  }
+}

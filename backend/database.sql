@@ -5,12 +5,19 @@ COLLATE utf8mb4_unicode_ci;
 USE ya_mal_alshame;
 
 -- test
--- table roles 
+-- table roles
 CREATE TABLE IF NOT EXISTS roles(
     id INT AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(100),
     description TEXT
 );
+
+-- Insertion des rôles par défaut
+INSERT INTO roles (id, nom, description) VALUES
+(1, 'client', 'Utilisateur client standard qui peut passer des commandes'),
+(2, 'admin', 'Administrateur qui peut gérer les produits et les commandes'),
+(3, 'superadmin', 'Super administrateur avec tous les droits')
+ON DUPLICATE KEY UPDATE nom=nom;
 
 CREATE TABLE IF NOT EXISTS permissions(
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -37,7 +44,7 @@ CREATE TABLE IF NOT EXISTS users(
     password VARCHAR(200) NOT NULL,
     role_id INT NOT NULL,
     FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
-    --role ENUM('client' , 'admin' , 'superadmin') DEFAULT 'client',
+    -- role ENUM('client' , 'admin' , 'superadmin') DEFAULT 'client'
 );
 
 -- table categories
@@ -66,8 +73,8 @@ CREATE TABLE IF NOT EXISTS produits(
 );
 
 
--- table commande c'est le tableau apres le panier 
-CREATE IF NOT EXISTS commandes(
+-- table commande c'est le tableau apres le panier
+CREATE TABLE IF NOT EXISTS commandes(
     id INT AUTO_INCREMENT PRIMARY KEY,
     numero_commande VARCHAR(50) NOT NULL,
     user_id INT NOT NULL,
@@ -80,7 +87,7 @@ CREATE IF NOT EXISTS commandes(
     montants_reduction DECIMAL(10,2) DEFAULT 0 CHECK (montants_reduction >= 0),
     total_prix DECIMAL (10,2) NOT NULL CHECK (total_prix >= 0),
 
-    --status
+    -- status
     status ENUM('en_attente', 'payee',  'en_livraison', 'annulee') DEFAULT 'en_attente',
     type_commande ENUM('livraison', 'a_emporter', 'sur_place') NOT NULL,
 
@@ -153,8 +160,7 @@ CREATE TABLE IF NOT EXISTS paiements(
     
     -- Clés étrangères
     FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE RESTRICT,
-    FOREIGN KEY (paiement_original_id) REFERENCES paiements(id) ON DELETE SET NULL,
-
+    FOREIGN KEY (paiement_original_id) REFERENCES paiements(id) ON DELETE SET NULL
 );
 
 

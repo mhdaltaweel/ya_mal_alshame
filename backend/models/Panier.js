@@ -27,15 +27,15 @@ class Panier{
     static async getPanierItmes(userId){
 
         const query =`
-            SELECT pi.id , pi.produit_id , pi.nom_produit , pi.quantity ,
-                pi.prix_unitaire , (pi.quantity * pi.prix_unitaire) AS prix_total ,
+            SELECT pi.id , pi.produit_id , pi.nom_produit , pi.quantite ,
+                pi.prix_unitaire , (pi.quantite * pi.prix_unitaire) AS prix_total ,
                 p.image , p.description ,
                 c.nom AS categorie_nom
             FROM panier_items pi
             INNER JOIN panier pa ON pi.panier_id = pa.id
             LEFT JOIN produits p ON pi.produit_id = p.id
             LEFT JOIN categories c ON p.categorie_id = c.id
-            WHERE pa.user_id = ? 
+            WHERE pa.user_id = ?
             ORDER BY pi.created_at DESC
         `;
         const [rows] = await db.execute(query , [userId]);
@@ -50,30 +50,30 @@ class Panier{
 
         //verifier si le produit deja existe dans le panier
         const checkQuery = `
-            SELECT id , quantity
+            SELECT id , quantite
             FROM panier_items
             WHERE panier_id = ? AND  produit_id = ?
         `;
 
         const [existing] = await db.execute(checkQuery , [panierId , produitId]);
-        
+
         // si le produit deja existe donc existing.length > 0
         if(existing.length > 0){
             // update la quantité
-            const newQuantite = existing[0].quantity + quantite;
+            const newQuantite = existing[0].quantite + quantite;
             const updateQuantiteQuery = `
                         UPDATE panier_items
-                        SET quantity = ?, updated_at = CURRENT_TIMESTAMP
+                        SET quantite = ?, updated_at = CURRENT_TIMESTAMP
                         WHERE id = ?
             `;
             await db.execute(updateQuantiteQuery , [newQuantite , existing[0].id]);
             return existing[0].id;
         }else{
             const insertQuery = `
-                    INSERT INTO panier_items (panier_id , produit_id , nom_produit , quantity , prix_unitaire )
+                    INSERT INTO panier_items (panier_id , produit_id , nom_produit , quantite , prix_unitaire )
                     VALUES (?,?,?,?,?)
             `;
-            const result = await db.execute(insertQuery , [
+            const [result] = await db.execute(insertQuery , [
                 panierId,
                 produitId,
                 nomProduit,
@@ -89,7 +89,7 @@ class Panier{
         const query =`
             UPDATE panier_items pi
             INNER JOIN panier p ON pi.panier_id = p.id
-            SET pi.quantity = ?, pi.updated_at = CURRENT_TIMESTAMP
+            SET pi.quantite = ?, pi.updated_at = CURRENT_TIMESTAMP
             WHERE pi.id = ? AND p.user_id = ?
         `;
         const [result] = await db.execute(query , [quantite , itemId , userId]);
@@ -124,8 +124,8 @@ class Panier{
     static async getTotal(userId){
         const query =`
             SELECT COUNT(pi.id) AS nombre_items,
-                    SUM(pi.quantity) AS quntite_totale,
-                    SUM(pi.quantity * pi.prix_unitaire) AS total
+                    SUM(pi.quantite) AS quntite_totale,
+                    SUM(pi.quantite * pi.prix_unitaire) AS total
             FROM panier_items pi
             INNER JOIN panier p ON pi.panier_id  = p.id
             WHERE p.user_id = ?

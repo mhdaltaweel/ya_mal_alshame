@@ -173,7 +173,7 @@ exports.removeFromPanier = async (req, res) => {
     }
 };
 
-//vider tour le panier 
+//vider tous le panier 
 exports.clearPanier = async (req,res) => {
     try {
         const userId = req.userId;
