@@ -1,0 +1,221 @@
+const Commande = require('../models/Commande');
+const Panier = require('../models/Panier');
+const {validationResult} = require('express-validator');
+
+
+// Creer une commande depuis le panier
+exports.createCommande = async (req,res) =>{
+    try {
+        // validation
+        const error = validationResult(req);
+        if(!error.isEmpty()){
+            return res.status(400).json({
+                success : false,
+                error: error.array()
+            });
+        }
+
+        const userId = req.userId;
+        // on cherche que ses 3 valeurs car ça ce que on veux le user envoie vers 
+        // le back end 
+        const {
+            type_commande,
+            adresse_livraison,
+            instructions_speciales
+        } = req.body;
+
+        // chercher les itmes du panier 
+        const panierItems = await Panier.getPanierItmes(userId);
+
+        if(panierItems.length === 0 ){
+            return res.status(400).json({
+                success : false ,
+                message : ' votre apnier est vide'
+            });
+        }
+
+        // verifier l'adresses pour livraison
+        if(type_commande === 'livraison' && !adresse_livraison){
+            return res.status(400).json({
+                success : false ,
+                message : 'adresse de livraison est requise'
+            });
+        }
+
+        // calcule les totaux
+        const totaux = await Panier.getTotal(userId);
+        const sous_total = parseFloat(totaux.total);
+
+        // calcule les fais de livraison
+        let frais_livraison = 0;
+        if(type_commande === 'livraison'){
+            frais_livraison = sous_total >=10 ? 0 : 1 ;
+        }
+
+        const montants_reducation = 0 ; // à FAIRE pour les points de fidélité
+        const total_prix = sous_total + frais_livraison - montants_reducation;
+
+        // preparation les donnes de la commande 
+        const commandeData = {
+            user_id : userId,
+            adresse_livraison,
+            sous_total , 
+            frais_livraison, 
+            code_promo_utiliser : null, 
+            montants_reduction , 
+            total_prix ,
+            type_commande,
+            instructions_speciales,
+            items : panierItems.map(item =>({
+                produit_id : item.produit_id,
+                nom_produit : item.nom_produit,
+                quantite : item.quantite,
+                prix_unitaire : parseFloat(item.prix_unitaire),
+                sous_total : parseFloat(item.sous_total)
+            }))
+        };
+
+        // creationde commande 
+        const {commande_id , numero_commande } = await Commande.create(commandeData);
+
+        // vider le panier apres la creation de commande
+        await Panier.clearPanier(userId);
+
+        // chercher la commande complete
+        const commandeDetails = await Commande.getDetails(commande_id , userId);
+
+        res.status(201).json({
+            success : true,
+            message : 'commande creee avec succes ',
+            data : {
+                commande_id,
+                numero_commande,
+                // Directement au même niveau commande,item que commande_id et numero_commande
+                ...commandeDetails 
+            }
+        });
+    } catch (error) {
+        console.error('error lors de la create de la commande ' , error);
+        res.status(500).json({
+            success : false , 
+            message : 'error lors de la creation de la commande'
+        });
+    }
+};
+
+// chercher toutes les commandes de l'utilisateur 
+exports.getMesCommande = async (req,res) =>{
+    try {
+        const userId = req.userId;
+        const limit = parseInt(req.query.limit) || 50;
+        const offset = parseInt(req.query.offset) || 0 ;
+
+        const commandes = await Commande.findByUser(userId,limit,offset);
+        const stats = await Commande.getUserStats(userId);
+
+        res.status(200).json({
+            success : true, 
+            data : {
+                commandes,
+                stats
+            }
+        });
+    } catch (error) {
+        console.log('errur lors de la recuperation des commandes : ' , error);
+        res.status(500).json({
+            success : false,
+            message : 'erreur lors la recuperation des commandes'
+        });
+    }
+};
+
+// chercher les détails d'une commande 
+exports.getMesCommandeDetails = async (req,res)=>{
+    try {
+        const userId = req.userId;
+        const { id } = req.params;
+
+        const commandeDetails = await Commande.getMesCommandeDetails(id,userId);
+
+        if(!commandeDetails){
+            return res.status(404).json({
+                success : false,
+                message : 'commande non trouvee'
+            });
+        }
+
+        res.status(200).json({
+            success : true,
+            data : commandeDetails
+        });
+    } catch (error) {
+        console.log('errur lors de la recuperation de la commandes : ' , error);
+        res.status(500).json({
+            success : false,
+            message : 'erreur lors la recuperation de la commandes'
+        });
+    }
+};
+
+exports.cancelCommande = async (req,res) =>{
+    try {
+        const userId = req.userId;
+        const { id } = req.params;
+
+        const cancelled = await Commande.cancel(id , userId,'client');
+
+        if(!cancelled){
+            return res.status(400).json({
+                success : false,
+                message : 'impossible annuler cette commande '
+            });
+        }
+
+        res.status(200).json({
+            success : true,
+            data : 'commande annulée avec succes'
+        });
+    } catch (error) {
+        console.log('errur lors annulation : ' , error);
+        res.status(500).json({
+            success : false,
+            message : 'erreur lors annulation'
+        });
+    }
+};
+
+// cacule les frais de livraison
+
+exports.calculateFrais = async (req, res) => {
+    try {
+        const userId = req.userId;
+        const { type_commande } = req.body;
+
+        const totaux = await Panier.getTotal(userId);
+        const sous_total = parseFloat(totaux.total);
+
+        let frais_livraison = 0;
+        if (type_commande === 'livraison') {
+            frais_livraison = sous_total >= 10 ? 0 : 1.5;
+        }
+
+        const total_prix = sous_total + frais_livraison;
+
+        res.status(200).json({
+            success: true,
+            data: {
+                sous_total,
+                frais_livraison,
+                total_prix,
+                livraison_gratuite: sous_total >= 10
+            }
+        });
+
+    } catch (error) {
+        console.error('Erreur calcul frais:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Erreur serveur'
+        });
+    }
+};
