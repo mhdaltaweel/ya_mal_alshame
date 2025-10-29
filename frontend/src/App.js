@@ -8,6 +8,7 @@ import Register from './pages/Register';
 import Login from './pages/Login';
 import Menu from './pages/Menu';
 import Panier from './pages/Panier';
+import Checkout from './pages/Checkout'
 import './App.css';
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
               <Route path='/login' element={<Login/>}/>
               <Route path="/menu" element={<Menu />} />
               <Route path="/panier" element={<Panier />} />
+              <Route path="/checkout" element={<Checkout />} />
 
             </Routes>
           </div>

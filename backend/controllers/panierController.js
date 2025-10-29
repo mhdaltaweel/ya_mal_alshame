@@ -184,7 +184,7 @@ exports.clearPanier = async (req,res) => {
             message : 'panier vide',
             data :{
                 items :[],
-                totaux : {nombre_items : 0 , quntite_totale : 0 , total : 0 }
+                totaux : {nombre_items : 0 , quantite_totale : 0 , total : 0 }
             }
         });
     } catch (error) {

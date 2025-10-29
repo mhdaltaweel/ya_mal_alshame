@@ -10,6 +10,8 @@ const produitRoutes = require('./routes/produitRoutes');
 // route panier 
 const panierRoutes = require('./routes/panierRoutes');
 const app = express();
+// commande route
+const commandeRoutes = require('./routes/commandeRoutes');
 
 // ============================================
 // CONFIGURATION DES MIDDLEWARES
@@ -41,6 +43,9 @@ app.use('/api/categories',categorieRoutes);
 app.use('/api/produits',produitRoutes);
 //route panier 
 app.use('/api/panier',panierRoutes);
+//route commande
+app.use('/api/commandes',commandeRoutes);
+
 
 
 

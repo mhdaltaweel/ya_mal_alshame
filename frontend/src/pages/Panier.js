@@ -34,7 +34,8 @@ const Panier = () => {
 
   const handleCommander = () => {
     // Cette fonction sera implémentée dans la prochaine étape
-    alert('La fonctionnalité de commande sera disponible prochainement !');
+    // alert('La fonctionnalité de commande sera disponible prochainement !');
+    navigate('/checkout');
   };
 
   if (loading && panier.items.length === 0) {
@@ -88,7 +89,7 @@ const Panier = () => {
 
             <div className="panier-items-list">
               {panier.items.map((item) => (
-                <PanierItem key={item.id} item={item} />
+                <PanierItem key={item.id} item={item} /> // --------++++++++++
               ))}
             </div>
           </div>

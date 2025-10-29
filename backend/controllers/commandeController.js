@@ -62,7 +62,7 @@ exports.createCommande = async (req,res) =>{
             sous_total , 
             frais_livraison, 
             code_promo_utiliser : null, 
-            montants_reduction , 
+            montants_reducation , 
             total_prix ,
             type_commande,
             instructions_speciales,
@@ -196,7 +196,7 @@ exports.calculateFrais = async (req, res) => {
 
         let frais_livraison = 0;
         if (type_commande === 'livraison') {
-            frais_livraison = sous_total >= 10 ? 0 : 1.5;
+            frais_livraison = sous_total >= 10 ? 0 : 1;
         }
 
         const total_prix = sous_total + frais_livraison;

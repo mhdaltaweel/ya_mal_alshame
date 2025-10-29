@@ -70,7 +70,7 @@ return (
         <div className="panier-item-total">
             <span className="total-label">Total</span>
             <span className="total-value">
-                KD {parseFloat(item.sous_total).toFixed(3)}
+                KD {parseFloat(item.prix_total).toFixed(3) }
             </span>
         </div>
 

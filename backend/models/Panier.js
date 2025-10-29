@@ -124,7 +124,7 @@ class Panier{
     static async getTotal(userId){
         const query =`
             SELECT COUNT(pi.id) AS nombre_items,
-                    SUM(pi.quantite) AS quntite_totale,
+                    SUM(pi.quantite) AS quantite_totale,
                     SUM(pi.quantite * pi.prix_unitaire) AS total
             FROM panier_items pi
             INNER JOIN panier p ON pi.panier_id  = p.id
