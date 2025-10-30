@@ -20,9 +20,10 @@ const createCommandeValidation =[
 ];
 
 router.post('/create',createCommandeValidation , commandeController.createCommande);
+router.post('/calculate-frais',commandeController.calculateFrais);
 router.get('/',commandeController.getMesCommande);
 router.get('/:id' , commandeController.getMesCommandeDetails);
 router.put('/:id/cancel' , commandeController.cancelCommande);
-router.post('/calculate-frais',commandeController.calculateFrais);
+
 
 module.exports = router;

@@ -19,18 +19,18 @@ exports.createCommande = async (req,res) =>{
         // on cherche que ses 3 valeurs car ça ce que on veux le user envoie vers 
         // le back end 
         const {
-            type_commande,
+            type_commande,  
             adresse_livraison,
             instructions_speciales
         } = req.body;
 
-        // chercher les itmes du panier 
+        // chercher les itmes du panier
         const panierItems = await Panier.getPanierItmes(userId);
 
         if(panierItems.length === 0 ){
             return res.status(400).json({
                 success : false ,
-                message : ' votre apnier est vide'
+                message : ' votre panier est vide'
             });
         }
 
@@ -49,20 +49,20 @@ exports.createCommande = async (req,res) =>{
         // calcule les fais de livraison
         let frais_livraison = 0;
         if(type_commande === 'livraison'){
-            frais_livraison = sous_total >=10 ? 0 : 1 ;
+            frais_livraison = sous_total >= 10 ? 0 : 1 ;
         }
 
-        const montants_reducation = 0 ; // à FAIRE pour les points de fidélité
-        const total_prix = sous_total + frais_livraison - montants_reducation;
+        const montants_reduction = 0 ; // à FAIRE pour les points de fidélité
+        const total_prix = sous_total + frais_livraison - montants_reduction;
 
-        // preparation les donnes de la commande 
+        // preparation les donnes de la commande
         const commandeData = {
             user_id : userId,
             adresse_livraison,
-            sous_total , 
-            frais_livraison, 
-            code_promo_utiliser : null, 
-            montants_reducation , 
+            sous_total ,
+            frais_livraison,
+            code_promo_utiliser : null,
+            montants_reduction , 
             total_prix ,
             type_commande,
             instructions_speciales,
@@ -71,11 +71,11 @@ exports.createCommande = async (req,res) =>{
                 nom_produit : item.nom_produit,
                 quantite : item.quantite,
                 prix_unitaire : parseFloat(item.prix_unitaire),
-                sous_total : parseFloat(item.sous_total)
+                sous_total : parseFloat(item.prix_total)
             }))
         };
 
-        // creationde commande 
+        // creationde commande
         const {commande_id , numero_commande } = await Commande.create(commandeData);
 
         // vider le panier apres la creation de commande
@@ -95,10 +95,10 @@ exports.createCommande = async (req,res) =>{
             }
         });
     } catch (error) {
-        console.error('error lors de la create de la commande ' , error);
+        console.error('Erreur lors de la création de la commande:', error);
         res.status(500).json({
-            success : false , 
-            message : 'error lors de la creation de la commande'
+            success: false,
+            message: 'Erreur lors de la création de la commande'
         });
     }
 };
@@ -135,7 +135,7 @@ exports.getMesCommandeDetails = async (req,res)=>{
         const userId = req.userId;
         const { id } = req.params;
 
-        const commandeDetails = await Commande.getMesCommandeDetails(id,userId);
+        const commandeDetails = await Commande.getDetails(id,userId);
 
         if(!commandeDetails){
             return res.status(404).json({

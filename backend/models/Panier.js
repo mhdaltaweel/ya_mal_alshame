@@ -131,7 +131,7 @@ class Panier{
             WHERE p.user_id = ?
         `;
         const [rows] = await db.execute(query , [userId]);
-        return rows[0] || {nombre_items : 0 , quntite_totale : 0 , total : 0 };
+        return rows[0] || {nombre_items : 0 , quantite_totale : 0 , total : 0 };
     }
 
     // verifier si un item appartient à l'utilisateur

@@ -7,7 +7,7 @@ const authRoutes = require('./routes/authRoutes');
 // route categorie
 const categorieRoutes = require('./routes/categoryRoutes');
 const produitRoutes = require('./routes/produitRoutes');
-// route panier 
+// route panier
 const panierRoutes = require('./routes/panierRoutes');
 const app = express();
 // commande route
