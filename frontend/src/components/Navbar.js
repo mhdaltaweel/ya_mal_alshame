@@ -43,6 +43,9 @@ const Navbar = () => {
                 </Link>
               </li>
               <li className="navbar-item">
+                <Link to="/commandes" className="navbar-link">Mes Commandes</Link>
+              </li>
+              <li className="navbar-item">
                 <span className="navbar-user">Bonjour, {user?.prenom}</span>
               </li>
               <li className="navbar-item">

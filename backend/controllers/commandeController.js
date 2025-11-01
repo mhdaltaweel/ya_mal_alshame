@@ -121,10 +121,12 @@ exports.getMesCommande = async (req,res) =>{
             }
         });
     } catch (error) {
-        console.log('errur lors de la recuperation des commandes : ' , error);
+        console.error('Erreur lors de la recuperation des commandes : ' , error);
+        console.error('Stack trace:', error.stack);
         res.status(500).json({
             success : false,
-            message : 'erreur lors la recuperation des commandes'
+            message : 'erreur lors la recuperation des commandes',
+            error: error.message
         });
     }
 };

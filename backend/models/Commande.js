@@ -134,23 +134,31 @@ class Commande{
             items
         };
     }
-
+    // 
+    //                 
     // chercher toutes les commande d'un utilisateur
     static async findByUser(userId , limit = 50 , offset = 0){
+        // Valider que limit et offset sont des entiers
+        const safeLimit = Math.max(1, Math.min(parseInt(limit) || 50, 1000)); // max 1000
+        const safeOffset = Math.max(0, parseInt(offset) || 0);
+
         const query = `
             SELECT c.id ,
                     c.numero_commande,
+                    c.type_commande,
+                    c.status,
                     c.total_prix,
                     c.date_commande,
                     COUNT(dc.id) AS nombre_items
             FROM commandes c
-            LEFT JOIN details_commandes dc ON c.id = dc.commande_id 
+            LEFT JOIN details_commandes dc ON c.id = dc.commande_id
             WHERE c.user_id = ?
-            GROUP BY c.id
+            GROUP BY c.id, c.numero_commande, c.type_commande, c.status, c.total_prix, c.date_commande
             ORDER BY c.date_commande DESC
+            LIMIT ${safeOffset}, ${safeLimit}
         `;
-        const [rows] = await db.execute(query , [userId, limit, offset]);
-        return rows;
+            const [rows] = await db.execute(query , [userId]);
+            return rows;
     }
 
     // annuler une commande par client 
@@ -159,13 +167,13 @@ class Commande{
             UPDATE commandes
             SET
                 status = 'annulee',
-                est_annulee = 'TRUE',
+                est_annulee = 1,
                 annulee_par = ?,
                 annulee_par_user_id = ?,
                 date_annulation = NOW()
             WHERE id = ? AND user_id = ? AND status = 'en_attente'
         `;
-        const [result] = await db.execute(query , [annulerPar, userId, commandeId, userId]);
+        const [result] = await db.execute(query , [annulerPar, userId, commandeId, userId]);                                                                                             
         return result.affectedRows > 0 ; // renvoie vrais ou faux
     }
 

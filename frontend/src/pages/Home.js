@@ -41,7 +41,7 @@ const Home = () =>{
         <section className="features">
         <div className="features-container">
             <div className="feature-card">
-            <div className="feature-icon">🍕</div>
+            <div className="feature-icon">🌯</div>
             <h3>Menu Varié</h3>
             <p>Une grande sélection de plats délicieux pour tous les goûts</p>
         </div>

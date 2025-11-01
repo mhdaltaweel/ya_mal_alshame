@@ -8,7 +8,9 @@ import Register from './pages/Register';
 import Login from './pages/Login';
 import Menu from './pages/Menu';
 import Panier from './pages/Panier';
-import Checkout from './pages/Checkout'
+import Checkout from './pages/Checkout';
+import CommandeConfirmation from './pages/CommandeConfirmation';
+import MesCommandes from './pages/MesCommandes';
 import './App.css';
 
 function App() {
@@ -33,7 +35,9 @@ function App() {
               <Route path="/menu" element={<Menu />} />
               <Route path="/panier" element={<Panier />} />
               <Route path="/checkout" element={<Checkout />} />
-
+              <Route path="/commande/confirmation/:id" element={<CommandeConfirmation />} />
+              <Route path="/commandes" element={<MesCommandes />} />
+              <Route path="/commande/:id" element={<CommandeConfirmation />} />
             </Routes>
           </div>
         </Router>
