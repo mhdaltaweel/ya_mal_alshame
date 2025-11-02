@@ -38,23 +38,6 @@ const Checkout = () =>{
             navigate('/panier');
             return;
         }
-        // calcule les frais localament base sur les données du panier
-        // const sous_total = parseFloat(panier.totaux.total || 0);
-        // let frais_livraison = 0;
-        
-        // if (formData.type_commande === 'livraison') {
-        //     frais_livraison = sous_total >= 10 ? 0 : 1;
-        // }
-    
-        // const total_prix = sous_total + frais_livraison;
-        
-        // setFrais({
-        //     sous_total,
-        //     frais_livraison,
-        //     total_prix,
-        //     livraison_gratuite: sous_total >= 10
-        // });
-
         // calculer les frais initiaux
         calculateFrais('livraison');
     },[isAuthenticated , panier.items.length , navigate]);
@@ -214,7 +197,7 @@ const Checkout = () =>{
 
                     <div className='summary-total'>
                         <div className='summary-row'>
-                            <span>sous_total </span>
+                            <span>sous total </span>
                             <span>KD {parseFloat(panier.totaux.total).toFixed(3)}</span>
                             
                         </div>

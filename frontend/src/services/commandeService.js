@@ -27,15 +27,15 @@ const CommandeService = {
     },
 
     getMesCommande : async (limit = 50 , offset = 0) =>{
-        const reponse = await axios.get(
-            `${API_URL}?limit=${limit}&offset=${offset}`,
-            getConfig()
-        );
-        return reponse.data.data;
+            const reponse = await axios.get(
+                `${API_URL}?limit=${limit}&offset=${offset}`,
+                getConfig()
+            );
+            return reponse.data.data;
     },
 
     getMesCommandeDetails : async(commandeId) => {
-        const reponse = await axios.get(
+        const reponse = await axios.get( // get pas besoin un 2em parametre
             `${API_URL}/${commandeId}`,
             getConfig()
         );
@@ -45,6 +45,7 @@ const CommandeService = {
     cancelCommande : async(commandeId)=> {
         const reponse = await axios.put(
             `${API_URL}/${commandeId}/cancel`,
+            {},           // c'est un put il faut mettre un body vide 2ém parametre sinon un bug 
             getConfig()
         );
         return reponse.data;
