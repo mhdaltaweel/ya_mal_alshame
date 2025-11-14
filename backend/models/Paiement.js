@@ -67,7 +67,7 @@ class Paiement {
 
         const query = `
             UPDATE paiements
-            SET ${updates.join(' , ')} , updated_at = CURRENT_TIMSTAMP
+            SET ${updates.join(' , ')} , updated_at = CURRENT_TIMESTAMP
             WHERE id = ?
         `;
 
@@ -129,7 +129,7 @@ class Paiement {
             WHERE c.user_id = ?
             ORDER BY p.created_at DESC
         `;
-        const [rows] = await db.execute(query , userId);
+        const [rows] = await db.execute(query , [userId]);
         return rows;
     }
 

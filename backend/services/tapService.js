@@ -17,7 +17,7 @@ class TapService {
 
 
     // creer une charge de paiment 
-    async ceateCharge(chargeData){
+    async createCharge(chargeData){
         try {
             const reponse = await axios.post(`${this.apiUrl}/charges`, 
                 chargeData,

@@ -1,0 +1,156 @@
+import { useSearchParams , useNavigate} from 'react-router-dom';
+import paiementService from '../services/paiementService';
+
+
+const PaymentSuccess = () =>{
+    // (pas setSearchParams)
+    // on a juste besoin de lire les paramètres de l'URL, pas de les modifier.
+    const [searchParams] = useSearchParams(); 
+    const navigate = useNavigate();
+    const [loading , setLoading] = useState(true);
+    const [paiementStatus , setPaiementStatus] = useState(null);
+    const [error , setError] = useState('');
+
+    useEffect(() => {
+        // appelle fonction verifier paiement
+        verifierPaiement();
+    },[]);
+        
+    const verifierPaiement = async () =>{
+        try {
+            
+            // cherhcre les parametres de Tap
+            const tapId = searchParams.get('tap_id');
+            const savedTapId = localStorage.getItem('tap_charge_id');
+            const commandeId = localStorage.getItem('commande_paiement_id');
+
+            const chargeId = tapId || savedTapId;
+
+            if(!chargeId || !commandePaiementId){
+                setError('Paiement non trouvée');
+                setLoading(false);
+                return;
+            }
+
+            // verifier le statut de paiement puis update le state de payement
+            const reponse = await paiementService.verifierPaiement(chargeId);
+
+            if(reponse.success){
+                setPaiementStatus(reponse.data);
+                
+                // nettoyer le localstorage
+                localStorage.removeItem('tap_charge_id');
+                localStorage.removeItem('commande_paiement_id');
+
+                // rediriger vers la confitmation de commande apres 3 secondes 
+                if(reponse.data.statut === 'reussi' && commandeId){
+                    setTimeout(() => {
+                        navigate(`/commande/confirmation/${commandeId}`);
+                    }, 3000);
+                }
+            }else{
+                setError('Impossible de verifier le paiement');
+            }
+            setLoading(false);
+        } catch (error) {
+            console.error('Erreur chargement paiement:', error);
+            setError('Erreur lors de la verification du paiement');
+            setLoading(false);
+        }
+    };
+
+    if(loading){
+        return(
+            <div className="payment-success-page">
+                <div className="loading">
+                    <div className="spinner"></div>
+                    <p>vérification du paiement en cours...</p>
+                </div>
+            </div>
+        )
+    };
+
+    if(error){
+        return(
+            <div className='payment-success-page'>
+                <div className='payment-result error'>
+                    <div className='result-icon'>❌</div>
+                    <h1>Erreur</h1>
+                    <p>{error}</p>
+                    <button onClick={() => navigate('/commandes')} className='btn btn-primary'>
+                        Retour aux commandes
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    if(paiementStatus?.statut === 'reussi'){
+        return(
+            <div className='payment-success-page success'>
+                <div className='payment-result'>
+                    <div className='result-icon success-icon'>✓</div>
+                    <h1>Paiement reussi</h1>
+                    <p className='success-message'>
+                        votre paiement de <strong>KDS {parseFloat(paiementStatus.montant).toFixed(3)}</strong> a été effectuer avec success
+                    </p>
+                    <div className='payment-details'>
+                        <div className='detail-row'>
+                            <span>commande</span>
+                            <strong>#{paiementStatus.commande_id}</strong>
+                        </div>
+                        <div className='detail-row'>
+                            <span>Statut</span>
+                            <span className='status-badge success'>Réussi</span>
+                        </div>
+                    </div>
+                    <p className='redirect-message'>
+                        Vous serez redirigé vers la page de confirmation de commande sous peu.
+                    </p>
+                    <div className='spinner-small'></div>
+                </div>
+            </div>
+        );
+    }
+
+    if (paiementStatus?.statut === 'echoue') {
+        return (
+        <div className="payment-success-page error">
+            <div className="payment-result">
+                <div className="result-icon error-icon">❌</div>
+                    <h1>Paiement échoué</h1>
+                    <p className="error-message">
+                        Le paiement n'a pas pu être traité. Veuillez réessayer.
+                    </p>
+                    <div className="actions">
+                        <button 
+                        onClick={() => navigate(`/paiement/${paiementStatus.commande_id}`)} 
+                        className="btn btn-primary"
+                        >
+                        Réessayer le paiement
+                        </button>
+                        <button 
+                        onClick={() => navigate('/commandes')} 
+                        className="btn btn-secondary"
+                        >
+                        Retour aux commandes
+                        </button>
+                    </div>
+            </div>
+        </div>
+        );
+    }
+
+    return (
+        <div className="payment-success-page">
+            <div className="payment-result">
+                <div className="result-icon">⏳</div>
+                <h1>Paiement en cours de traitement</h1>
+                <p>Nous vérifions votre paiement. Veuillez patienter...</p>
+            </div>
+        </div>
+    );
+
+};
+
+export default PaymentSuccess;

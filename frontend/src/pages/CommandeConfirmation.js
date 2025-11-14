@@ -74,7 +74,6 @@ const CommandeConfirmation = () => {
             <div className="type-badge">
               {commande.type_commande === 'livraison' && '🚚 Livraison'}
               {commande.type_commande === 'a_emporter' && '🎒 À emporter'}
-              {commande.type_commande === 'sur_place' && '🍽️ Sur place'}
             </div>
           </div>
 
@@ -150,12 +149,16 @@ const CommandeConfirmation = () => {
               <li>
                 {commande.type_commande === 'livraison' && '🚚 Livraison en cours'}
                 {commande.type_commande === 'a_emporter' && '📦 Prête à emporter'}
-                {commande.type_commande === 'sur_place' && '🍽️ Servie à table'}
               </li>
             </ul>
           </div>
 
           <div className="actions">
+            {commande.status === 'en_attente' && (
+              <Link to={`/paiement/${commande.id}`} className="btn btn-payment">
+                💳 Payer maintenant
+              </Link>
+            )}
             <Link to="/commandes" className="btn btn-primary">
               Voir mes commandes
             </Link>

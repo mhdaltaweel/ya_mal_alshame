@@ -114,3 +114,90 @@
     justify-content: center;
 }
 }
+
+/*
+* Style pour le lien du panier *
+.panier-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  text-decoration: none;
+  color: #333;
+  transition: all 0.3s ease;
+}
+
+.panier-link:hover {
+  color: #2563eb;
+  transform: translateY(-2px);
+}
+
+* Badge de notification du panier *
+.panier-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+  animation: pulse-badge 2s infinite;
+  border: 2px solid white;
+}
+
+* Animation de pulsation *
+@keyframes pulse-badge {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+  }
+  50% {
+    transform: scale(1.5);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.6);
+  }
+}
+
+* Style pour afficher 99+ si le nombre est trop grand *
+.panier-badge.large-count {
+  font-size: 10px;
+  padding: 0 4px;
+}
+
+* Animation d'entrée du badge *
+.panier-badge-enter {
+  animation: badge-pop-in 0.3s ease-out;
+}
+
+@keyframes badge-pop-in {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+* Variante avec icône de panier *
+.navbar-item {
+  position: relative;
+}
+
+.navbar-link {
+  position: relative;
+  display: inline-block;
+}
+*/ 

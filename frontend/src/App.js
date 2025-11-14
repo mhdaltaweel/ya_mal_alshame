@@ -11,6 +11,8 @@ import Panier from './pages/Panier';
 import Checkout from './pages/Checkout';
 import CommandeConfirmation from './pages/CommandeConfirmation';
 import MesCommandes from './pages/MesCommandes';
+import Paiement from './pages/Paiement';
+import PaymentSuccess from './pages/PaymentSuccess';
 import './App.css';
 
 function App() {
@@ -38,6 +40,9 @@ function App() {
               <Route path="/commande/confirmation/:id" element={<CommandeConfirmation />} />
               <Route path="/commandes" element={<MesCommandes />} />
               <Route path="/commande/:id" element={<CommandeConfirmation />} />
+              <Route path="/paiement/:commande_id" element={<Paiement />} />
+              <Route path="/payment/success" element={<PaymentSuccess />} />
+              <Route path="/payment/callback" element={<PaymentSuccess />} />
             </Routes>
           </div>
         </Router>

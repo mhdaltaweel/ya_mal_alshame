@@ -13,7 +13,7 @@ exports.initierPaiement = async (req,res)=>{
         const { commande_id } = req.body; 
 
         // chercher la commande
-        const commande = await Commande.findById(commande_id);
+        const commande = await Commande.findById(commande_id,userId);
 
         if(!commande){
             return res.status(404).json({
@@ -23,7 +23,7 @@ exports.initierPaiement = async (req,res)=>{
         }
 
         // verifier que la commande n'est pas déja payée
-        const alreadyPaid = await Paiement.isCommandePaid(commande_id);
+        const alreadyPaid = await Paiement.isCommandePaid(commande_id);//,userId);
         if(alreadyPaid){
             return res.status(404).json({
                 success : false,
@@ -39,16 +39,30 @@ exports.initierPaiement = async (req,res)=>{
             commande_id, 
             montant : parseFloat(commande.total_prix) ,
             methode_paiement: 'carte_bancaire_en_ligne',
-            statut : 'en_attente'
+            statut : 'en_attente',
+            // transaction_id: tapCharge.id,          
+            // reference_externe: tapCharge.reference?.payment  
         });
 
         // creer un charge Tap
-        const tapCharge = await tapService.buildChargeObject({
+        const chargeData = tapService.buildChargeObject({
             commande_id,
             numero_commande : commande.numero_commande,
             total_prix: commande.total_prix,
             user
         });
+
+        // envoie à API Tap et chercher la reponse
+        // dans ce cas
+        // tapCharge contient id status transaction:{url} reference:{payment} ....
+        const tapCharge = await tapService.createCharge(chargeData);
+
+        // Valider AVANT d'accéder
+        if (!tapCharge.transaction?.url) {
+            throw new Error('URL de paiement manquante dans la réponse Tap');
+        }
+
+
 
         //mettre à jour le paiement avec l'in de transaction tap
         await Paiement.updateStatus(paiementId , 'en_attente' ,{
@@ -61,7 +75,7 @@ exports.initierPaiement = async (req,res)=>{
             data :{
                 paiement_id : paiementId,
                 tap_charge_id : tapCharge.id,
-                payment_url : tapCharge.transaction?.url,
+                payment_url : tapCharge.transaction.url,
                 redirect_url : tapCharge.transaction.url
             }
         });
