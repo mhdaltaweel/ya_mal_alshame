@@ -1,6 +1,7 @@
+import React, { useState, useEffect } from 'react';
 import { useSearchParams , useNavigate} from 'react-router-dom';
 import paiementService from '../services/paiementService';
-
+import './PaymentSuccess.css';
 
 const PaymentSuccess = () =>{
     // (pas setSearchParams)
@@ -26,7 +27,7 @@ const PaymentSuccess = () =>{
 
             const chargeId = tapId || savedTapId;
 
-            if(!chargeId || !commandePaiementId){
+            if(!chargeId || !commandeId){
                 setError('Paiement non trouvée');
                 setLoading(false);
                 return;
