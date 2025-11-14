@@ -13,52 +13,99 @@ const PaymentSuccess = () =>{
     const [error , setError] = useState('');
 
     useEffect(() => {
-        // appelle fonction verifier paiement
-        verifierPaiement();
-    },[]);
-        
-    const verifierPaiement = async () =>{
+
+    const verifierPaiement = async () => {
         try {
-            
-            // cherhcre les parametres de Tap
             const tapId = searchParams.get('tap_id');
             const savedTapId = localStorage.getItem('tap_charge_id');
             const commandeId = localStorage.getItem('commande_paiement_id');
 
             const chargeId = tapId || savedTapId;
 
-            if(!chargeId || !commandeId){
+            if (!chargeId || !commandeId) {
                 setError('Paiement non trouvée');
                 setLoading(false);
                 return;
             }
 
-            // verifier le statut de paiement puis update le state de payement
             const reponse = await paiementService.verifierPaiement(chargeId);
 
-            if(reponse.success){
+            if (reponse.success) {
                 setPaiementStatus(reponse.data);
-                
-                // nettoyer le localstorage
+
                 localStorage.removeItem('tap_charge_id');
                 localStorage.removeItem('commande_paiement_id');
 
-                // rediriger vers la confitmation de commande apres 3 secondes 
-                if(reponse.data.statut === 'reussi' && commandeId){
+                if (reponse.data.statut === 'reussi' && commandeId) {
                     setTimeout(() => {
                         navigate(`/commande/confirmation/${commandeId}`);
                     }, 3000);
                 }
-            }else{
+            } else {
                 setError('Impossible de verifier le paiement');
             }
+
             setLoading(false);
+
         } catch (error) {
             console.error('Erreur chargement paiement:', error);
             setError('Erreur lors de la verification du paiement');
             setLoading(false);
         }
     };
+
+    verifierPaiement();
+
+}, [searchParams, navigate]);
+
+
+    // useEffect(() => {
+    //     // appelle fonction verifier paiement
+    //     verifierPaiement();
+    // },[verifierPaiement]);
+        
+    // const verifierPaiement = async () =>{
+    //     try {
+            
+    //         // cherhcre les parametres de Tap
+    //         const tapId = searchParams.get('tap_id');
+    //         const savedTapId = localStorage.getItem('tap_charge_id');
+    //         const commandeId = localStorage.getItem('commande_paiement_id');
+
+    //         const chargeId = tapId || savedTapId;
+
+    //         if(!chargeId || !commandeId){
+    //             setError('Paiement non trouvée');
+    //             setLoading(false);
+    //             return;
+    //         }
+
+    //         // verifier le statut de paiement puis update le state de payement
+    //         const reponse = await paiementService.verifierPaiement(chargeId);
+
+    //         if(reponse.success){
+    //             setPaiementStatus(reponse.data);
+                
+    //             // nettoyer le localstorage
+    //             localStorage.removeItem('tap_charge_id');
+    //             localStorage.removeItem('commande_paiement_id');
+
+    //             // rediriger vers la confitmation de commande apres 3 secondes 
+    //             if(reponse.data.statut === 'reussi' && commandeId){
+    //                 setTimeout(() => {
+    //                     navigate(`/commande/confirmation/${commandeId}`);
+    //                 }, 3000);
+    //             }
+    //         }else{
+    //             setError('Impossible de verifier le paiement');
+    //         }
+    //         setLoading(false);
+    //     } catch (error) {
+    //         console.error('Erreur chargement paiement:', error);
+    //         setError('Erreur lors de la verification du paiement');
+    //         setLoading(false);
+    //     }
+    // };
 
     if(loading){
         return(
