@@ -43,6 +43,8 @@ CREATE TABLE IF NOT EXISTS users(
     telephone VARCHAR(20) NOT NULL,
     password VARCHAR(200) NOT NULL,
     role_id INT NOT NULL,
+    reset_password_token VARCHAR(255) NULL,
+    reset_password_expires DATETIME NULL,
     FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
     -- role ENUM('client' , 'admin' , 'superadmin') DEFAULT 'client'
 );

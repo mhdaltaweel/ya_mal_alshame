@@ -49,5 +49,45 @@ class User {
         const [rows] = await db.execute(query,[email]);
         return rows[0].count > 0;
     }
+
+    // ----------------------- password oublié ---------------------------------------------------------------
+
+    // mettre à joiur le token de réinitialisation du mot de passe
+    static async updatePasswordResetToken(email,token,expiresAt){
+        const query = `
+            UPDATE users 
+            SET reset_password_token = ? , reset_password_expires = ?
+            WHERE email = ?
+        `;
+        const [result] = await db.execute(query,[token,expiresAt,email]);
+        return result.affectedRows > 0;
+    }
+
+    // trouver un utilisateur par le token 
+    static async findByResetToken(token){
+        const query = `
+            SELECT id , nom , prenom , email , telephone , role_id
+            FROM users
+            WHERE reset_password_token = ? 
+                        AND reset_password_expires > NOW()   
+        `;
+        const [rows] = await db.execute(query,[token]);
+        return rows[0];
+    }
+
+    // mettre à jour le mot de passe et supprimer le token 
+    static async updatePassword(userId , newPassword){
+
+        // Hacher le mot de passe avant de le stocker
+        const hashedPassword = await bcrypt.hash(newPassword,10);
+        const query = `
+            UPDATE users
+            SET password = ? , reset_password_token = NULL , reset_password_expires = NULL
+            WHERE id = ?
+        `;
+        const [result] = await db.execute(query , [ hashedPassword , userId ]);
+        return result.affectedRows > 0;
+
+    }
 }
 module.exports = User;

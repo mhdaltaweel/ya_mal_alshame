@@ -21,6 +21,17 @@ const loginValidation = [
   body('password').notEmpty().withMessage('Le mot de passe est requis')
 ];
 
+// validation pour mot de passe oublié
+const forgotPasswordValidation = [
+  body('email').isEmail().withMessage('Email ivalide')
+];
+
+// validation pour réinitialisation de mot de passe
+const resetPasswordValidation = [
+  body('token').trim().notEmpty().withMessage('Token requis'),
+  body('newPassword').isLength({min:6}).withMessage('le mot de passe doit contenir au moins 6 caractères')
+];
+
 // Routes publiques
 router.post('/register', registerValidation, authController.register);
 router.post('/login', loginValidation, authController.login);
@@ -28,5 +39,10 @@ router.post('/login', loginValidation, authController.login);
 // Routes protégées (nécessitent authentification)
 router.get('/me', authMiddleware, authController.getMe);
 router.post('/logout', authMiddleware, authController.logout);
+
+// route mot de passe oublié
+router.post('/forgot-password',forgotPasswordValidation,authController.forgotPassword);
+
+router.post('/reset-password',resetPasswordValidation,authController.resetPassword);
 
 module.exports = router;

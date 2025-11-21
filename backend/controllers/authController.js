@@ -1,6 +1,11 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const {validationResult} = require('express-validator');
+const resetPasswordEmail = require('../templates/resetPasswordEmail');
+const crypto = require('crypto');
+const nodemailer = require('nodemailer');
+
+
 
 // genérer un token JWT
 const generateToken = (userId) => {
@@ -153,4 +158,105 @@ exports.logout = async (req, res) => {
     }
 };
 
-//mot de passe oblie - update profile - get profile
+//mot de passe oblie  Génère token + envoie email
+// Configuration du transporter Mailtrap
+const transporter = nodemailer.createTransport({
+    host: process.env.MAILTRAP_HOST,
+    port: process.env.MAILTRAP_PORT,
+    auth: {
+        user: process.env.MAILTRAP_USER,
+        pass: process.env.MAILTRAP_PASSWORD
+    }
+});
+
+
+exports.forgotPassword = async (req , res) =>{
+    try {
+        
+        const{email} = req.body;
+        // verifier si l'utilsateur par email existe
+        const user = await User.findByEmail(email);
+        if(!user){
+            return res.status(200).json({
+                success: true,
+                message : 'si cet mail exsite , un lien de réinitialisation a été envoyé'
+            });
+        }
+
+        // generer un token aléatoire
+        const resetToken = crypto.randomBytes(32).toString('hex');
+
+        //claculer l'expiration du token 30 minutes
+        const expiresAt = Date.now()+( parseInt(process.env.RESET_PASSWORD_TOKEN_EXPIRY) * 60 * 1000 );
+
+        // sauvegarder le token dans la base de donnée
+        await User.updatePasswordResetToken(email, resetToken , expiresAt );
+
+        // creer le lien de réinitialisation
+        const resetLink = `${process.env.CLIENT_URL}/reset-password?token=${resetToken}`;
+
+        // préparer le mail
+        const emailHtml = resetPasswordEmail( user.prenom , resetLink  )
+
+        // envoye le mail avec le lien de réinitialisation
+        const mailOption = {
+            to : user.email,
+            from : 'Réinitialisation de votre mot de passe - Yamal AlShame',
+            subject :'Yamal AlShame réinitialiser votre mot de passe' ,
+            text : emailHtml
+        };
+
+        //envoyer le mail
+        await transporter.sendMail(mailOption);
+
+        res.status(200).json({
+            success : true,
+            message : 'un line de réinitialsation a été envoyé à votre mail'
+        });
+
+
+    } catch (error) {
+        console.error('Erreur loes de la demande de réinitialisation : ' , error);
+        res.status(500).json({
+            success : false,
+            message :'Erreur serveur'
+        });
+        
+    }
+};
+
+
+// Valide token + met à jour mot de passe
+exports.resetPassword = async (req, res) =>{
+    
+
+    try {
+        const {token , newPassword} = req.body;
+
+        const user = await User.findByResetToken(token);
+
+        if(!user){
+            return res.status(400).json({
+                success : false,
+                message : 'Token invalide ou expiré'
+            });
+        }
+        // mettre à jour le mot de passe et supprimer le token
+        await User.updatePassword(user.id , newPassword);
+
+        res.status(200).json({
+            success : true,
+            message : 'mot de passe réinitialiser avec succès'
+        });
+
+    } catch (error) {
+        console.error('erreurs lors de la réinitialisation du mot de passe :', error);
+        res.status(500).json({
+            success :false,
+            message : 'erreurs serveur'
+        });
+        
+    }
+};
+
+// - update profile - get profile
