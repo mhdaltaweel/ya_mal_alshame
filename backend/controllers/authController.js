@@ -187,8 +187,9 @@ exports.forgotPassword = async (req , res) =>{
         const resetToken = crypto.randomBytes(32).toString('hex');
 
         //claculer l'expiration du token 30 minutes
-        const expiresAt = Date.now()+( parseInt(process.env.RESET_PASSWORD_TOKEN_EXPIRY) * 60 * 1000 );
-
+        const expiresAt0 = Date.now()+( parseInt(process.env.RESET_PASSWORD_TOKEN_EXPIRY) * 60 * 1000 );
+        const expiresAt = new Date(expiresAt0);
+        
         // sauvegarder le token dans la base de donnée
         await User.updatePasswordResetToken(email, resetToken , expiresAt );
 
@@ -203,7 +204,7 @@ exports.forgotPassword = async (req , res) =>{
             to : user.email,
             from : 'Réinitialisation de votre mot de passe - Yamal AlShame',
             subject :'Yamal AlShame réinitialiser votre mot de passe' ,
-            text : emailHtml
+            html : emailHtml
         };
 
         //envoyer le mail

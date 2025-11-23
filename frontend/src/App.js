@@ -13,6 +13,8 @@ import CommandeConfirmation from './pages/CommandeConfirmation';
 import MesCommandes from './pages/MesCommandes';
 import Paiement from './pages/Paiement';
 import PaymentSuccess from './pages/PaymentSuccess';
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword';
 import './App.css';
 
 function App() {
@@ -43,6 +45,8 @@ function App() {
               <Route path="/paiement/:commande_id" element={<Paiement />} />
               <Route path="/payment/success" element={<PaymentSuccess />} />
               <Route path="/payment/callback" element={<PaymentSuccess />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
             </Routes>
           </div>
         </Router>

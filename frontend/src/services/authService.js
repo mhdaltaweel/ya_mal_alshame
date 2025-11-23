@@ -42,6 +42,16 @@ const authService = {
     // deconnexion
     logout : () =>{
         localStorage.removeItem('token');
+    },
+    // mot de passe oublié
+    forgotPassword : async(email) =>{
+        const reponse = await api.post('/forgot-password' , {email});
+        return reponse.data;
+    },
+    // réinitialisation de mot de passe
+    resetPassword : async(token , newPassword) =>{
+        const reponse = await api.post('/reset-password' , {token , newPassword});
+        return reponse.data;
     }
 };
 export default authService;

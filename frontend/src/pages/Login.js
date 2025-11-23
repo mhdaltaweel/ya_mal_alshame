@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, {  useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import './Auth.css';
@@ -90,6 +90,13 @@ const Login = () =>{
         <p className="auth-footer">
             Vous n'avez pas déjà un compte ?{' '}
             <Link to="/register" className="auth-link">Se registre</Link>
+        </p>
+
+        <p className="auth-footer">
+            mot de passe oublié ? {' '}
+        <Link to="/forgot-password" className="auth-link">
+            mot de passe oublié
+        </Link>
         </p>
     </div>
     </div>
