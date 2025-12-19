@@ -8,9 +8,12 @@ const nodemailer = require('nodemailer');
 
 
 // genérer un token JWT
-const generateToken = (userId) => {
+const generateToken = (userId, roleId) => {
     return jwt.sign(
-        { id: userId},
+        { 
+            id: userId,
+            role_id : roleId
+        },
         process.env.JWT_SECRET,
         { expiresIn: '7d' } 
     );
@@ -43,7 +46,7 @@ exports.register = async (req , res) =>{
             nom,prenom,email,telephone,password
         });
         // genre token 
-        const token = generateToken(userId);
+        const token = generateToken(userId,1); // role_id 1 pour utilisateur standard
 
         const user = await User.findById(userId);
 
@@ -94,7 +97,7 @@ exports.login = async (req, res) =>{
             });
         }
 
-        const token = generateToken(user.id);
+        const token = generateToken(user.id , user.role_id);
 
         // delete mot de passe avant la reponse securité
         delete user.password;

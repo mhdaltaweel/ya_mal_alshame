@@ -20,6 +20,7 @@ const authMiddleware = (req,res,next) =>{
 
         // ajouter l'id de utilisateur à la requet
         req.userId = decoded.id;
+        req.userRole = decoded.role_id;
 
         next();
     } catch (error) {
