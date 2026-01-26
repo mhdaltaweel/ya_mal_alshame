@@ -197,6 +197,7 @@ class Commande{
                 COUNT(*) as total_commandes,
                 SUM(CASE WHEN status = 'en_attente' THEN 1 ELSE 0 END ) AS en_attente,
                 SUM(CASE WHEN status = 'payee' THEN 1 ELSE 0 END ) AS payee,
+                SUM(CASE WHEN status = 'acceptee' THEN 1 ELSE 0 END ) AS acceptee,
                 SUM(CASE WHEN status = 'en_livraison' THEN 1 ELSE 0 END ) AS en_livraison,
                 SUM(CASE WHEN status = 'annulee' THEN 1 ELSE 0 END ) AS annulee,
                 SUM(total_prix) AS montant_total
@@ -208,6 +209,235 @@ class Commande{
         return rows[0];
     }
 
+    // --------------------  MéTHODE ADMIN --------------------
+
+    //  ADMIN - trouver toutes les commandes avec détails 
+    static async findAll(limit = 50 , offset = 0,filters ={}){
+        const safeLimit = Math.max(1, Math.min(parseInt(limit) || 50, 1000)); // max 1000
+        const safeOffset = Math.max(0, parseInt(offset) || 0);
+
+        let whereConditions = [];
+        let queryParams = [];
+
+        // filtre par status
+        if(filters.status){
+            whereConditions.push('c.status =?');
+            queryParams.push(filters.status);
+        }
+
+        // filtre par date is fournie - commande apres une certaine date 
+        if(filters.dateFrom){
+            whereConditions.push('c.date_commande >= ?');
+            queryParams.push(filters.dateFrom);
+        }
+
+        //filtre par dante to - commande avant une certaine date
+        if(filters.dateTo){
+            whereConditions.push('c.date_commande <= ?');
+            queryParams.push(filters.dateTo);
+        }
+
+        // construre la clause WHERE
+        //  si whereConditions n'est pas vide fait where plus c.status  AND ... AND ...
+        //  sinon chaine vide 
+        const whereClause = whereConditions.length > 0 
+                            ? 'WHERE ' + whereConditions.join('AND') : '' ;
+        
+
+        const query = `
+                    SELECT c.id,
+                            c.numero_commande,
+                            c.user_id,
+                            u.nom AS user_name,
+                            u.prenom AS user_prenom,
+                            u.email AS user_mail,
+                            u.telephone AS user_telephone,
+                            c.type_commande,
+                            c.status,
+                            c.total_prix,
+                            c.frais_livraison,
+                            c.adresse_livraison,
+                            c.date_commande,
+                        COUNT(dc.id) AS nombre_items
+                    FROM commandes c 
+                        JOIN users u ON c.user_id = u.id
+                        LEFT JOIN details_commandes dc ON c.id = dc.commande_id
+                        ${whereClause} 
+                    GROUP BY c.id, c.numero_commande, c.user_id, u.nom, u.prenom, u.email, u.telephone,
+                        c.type_commande, c.status, c.total_prix, c.frais_livraison, 
+                        c.adresse_livraison, c.date_commande
+                    ORDER BY c.date_commande DESC
+                    LIMIT ${safeOffset},${safeLimit}
+        `;
+        const [rows] = await db.execute(query,queryParams);
+        return rows;
+    }
+
+    // Amin - compter le total des commandes pour la pagination
+    static async countAll(filters = {}){
+        let whereConditions = [];
+        let queryParams = [];
+
+        // filtre par status
+        if(filters.status){
+            whereConditions.push('c.status =?');
+            queryParams.push(filters.status);
+        }
+
+        // filtre par date is fournie - commande apres une certaine date 
+        if(filters.dateFrom){
+            whereConditions.push('c.date_commande >= ?');
+            queryParams.push(filters.dateFrom);
+        }
+
+        //filtre par dante to - commande avant une certaine date
+        if(filters.dateTo){
+            whereConditions.push('c.date_commande <= ?');
+            queryParams.push(filters.dateTo);
+        }
+
+        // construre la clause WHERE
+        //  si whereConditions n'est pas vide fait where plus c.status  AND ... AND ...
+        //  sinon chaine vide 
+        const whereClause = whereConditions.length > 0 
+                            ? 'WHERE ' + whereConditions.join('AND') : '' ;
+
+        const query = `
+                        SELECT COUNT(*) AS total 
+                        FROM commandes
+                        ${whereClause}
+                    `;
+        const [rows] = await db.execute(query,queryParams);
+        return rows[0].total;
+    }
+
+    // Admin - obtenir les details d'une commande -> sans verifier le user_id
+    static async getDetailsAdmin(commandeId){
+        // query pour les ifos de la commande + infos utilisateur
+        const query = `
+                    SELECT c.*,
+                            u.nom AS user_nom,
+                            u.prenom AS user_prenom,
+                            u.email AS user_email,
+                            u.telephone AS user_telephone
+                    FROM commandes c
+                        JOIN users u ON c.user_id = u.id
+                    where c.id = ?
+                    `;
+        const [rows] = await db.execute(query,[commandeId]);
+        const commande = rows[0];
+        if(!commande) return null;
+
+        // query pour les details de la commande
+        const itemsQuery = `
+                            SELECT dc.* ,
+                                    p.image AS produit_image,
+                                    c.nom AS categorie_nom
+                            FROM details_commandes dc
+                                    LEFT JOIN produits p ON dc.produit_id = p.id
+                                    LEFT JOIN categories c ON p.categorie_id = c.id
+                            WHERE dc.commande_id = ?
+                            ORDER BY dc.id ASC
+                            `;        
+        const [items] = await db.execute(itemsQuery , [commandeId]);
+        return{
+            commande,
+            items
+        };
+    }
+
+    // Admin - mettre à jour une commande - adresse  , telephone , notes
+    static async updateCommande(commandeId , updateData){
+        const {adresse_livraison , instructions_speciales} = updateData;
+
+        const query= `
+            UPDATE commandes 
+            SET adresse_livraison = COALESCE(?,adresse_livraison),
+                instructions_speciales = COALESCE(?,instructions_speciales),
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+        `;
+        const [result] = await db.execute(query ,[
+            adresse_livraison ,instructions_speciales ,commandeId
+        ]);
+        return result.affectedRows > 0;
+    }
+
+    // Admin - Accepter une commande (payee -> accepter)
+    // PS :  pour le moment on ne gere pas adminId donc y a pas de trce d'admin
+    static async accpteCommande(commandeId , adminId){
+        const query = `
+                UPDATE commandes
+                SET status = 'acceptee',
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ? AND status = 'payee' AND est_annulee = 0
+        `;
+        const [result] = await db.execute(query , [commandeId]);
+        if(result.affectedRows == 0){
+            throw new Error('Impossible d\'accepter la commande , verifiez le statut .');
+        }
+        return true;
+    }
+
+    // Admin - Mettre à jour en livraison (acceptee -> en_livraison)
+    static async markAsInDelivery(commandeId , adminId){
+        const query = `
+                UPDATE commandes
+                SET status = 'en_livraison',
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ? AND status = 'acceptee' AND est_annulee = 0
+        `;
+        const [result] = await db.execute(query , [commandeId]);
+        if(result.affectedRows == 0){
+            throw new Error('Impossible de mettre en livraison , La commande doit être acceptée.');
+        }
+        return true;
+    }
+
+
+    // Admin - Annuler une commande
+    static async cancelByAdmin(commandeId , adminId , raison= null){
+        const query = `
+            UPDATE commandes
+            SET status = 'annulee',
+                annulee_par = 'admin',
+                annulee_par_user_id = ?,
+                date_annulation = CURRENT_TIMESTAMP,
+                instructions_speciales = CONCAT(
+                                                COALESCE(instructions_speciales , ''),
+                                                '\n[Annulation admin ]: ',
+                                                COALESCE(?, 'Aucune raison fournie')
+                                                )
+            WHERE id = ? AND est_annulee = 0
+            `;
+        
+        const [result] = await db.execute(query , [adminId , raison , commandeId]);
+        if(result.affectedRows == 0){
+            throw new Error('Impossible d\'annuler la commande , elle est peut-être déjà annulée.');
+        }
+        return true;
+    }
+
+    // Admin - statistique globles
+    static async getGlobalStats(){
+        const query = `
+            SELECT 
+                COUNT(*) as total_commandes,
+                SUM(CASE WHEN status = 'en_attente' THEN 1 ELSE 0 END) as en_attente,
+                SUM(CASE WHEN status = 'payee' THEN 1 ELSE 0 END) as payee,
+                SUM(CASE WHEN status = 'acceptee' THEN 1 ELSE 0 END) as acceptee,
+                SUM(CASE WHEN status = 'en_livraison' THEN 1 ELSE 0 END) as en_livraison,
+                SUM(CASE WHEN status = 'annulee' THEN 1 ELSE 0 END) as annulee,
+                SUM(total_prix) as revenu_total,
+                AVG(total_prix) as panier_moyen
+            FROM commandes
+            WHERE DATE(date_commande) = CURDATE()
+        `;
+        
+        const [rows] = await db.execute(query);
+        return rows[0];
+    }
+    
 }
 
 

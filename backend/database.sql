@@ -90,7 +90,7 @@ CREATE TABLE IF NOT EXISTS commandes(
     total_prix DECIMAL (10,2) NOT NULL CHECK (total_prix >= 0),
 
     -- status
-    status ENUM('en_attente', 'payee',  'en_livraison', 'annulee') DEFAULT 'en_attente',
+    status ENUM('en_attente', 'payee', 'acceptee', 'en_livraison', 'annulee') DEFAULT 'en_attente',
     type_commande ENUM('livraison', 'a_emporter', 'sur_place') NOT NULL,
 
     instructions_speciales TEXT NULL,
