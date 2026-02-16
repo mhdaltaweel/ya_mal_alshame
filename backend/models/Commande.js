@@ -241,7 +241,7 @@ class Commande{
         //  si whereConditions n'est pas vide fait where plus c.status  AND ... AND ...
         //  sinon chaine vide 
         const whereClause = whereConditions.length > 0 
-                            ? 'WHERE ' + whereConditions.join('AND') : '' ;
+                            ? 'WHERE ' + whereConditions.join(' AND ') : '' ;
         
 
         const query = `
@@ -300,11 +300,11 @@ class Commande{
         //  si whereConditions n'est pas vide fait where plus c.status  AND ... AND ...
         //  sinon chaine vide 
         const whereClause = whereConditions.length > 0 
-                            ? 'WHERE ' + whereConditions.join('AND') : '' ;
+                            ? 'WHERE ' + whereConditions.join(' AND ') : '' ;
 
         const query = `
-                        SELECT COUNT(*) AS total 
-                        FROM commandes
+                        SELECT COUNT(*) AS total
+                        FROM commandes c
                         ${whereClause}
                     `;
         const [rows] = await db.execute(query,queryParams);
@@ -431,7 +431,7 @@ class Commande{
                 SUM(total_prix) as revenu_total,
                 AVG(total_prix) as panier_moyen
             FROM commandes
-            WHERE DATE(date_commande) = CURDATE()
+            WHERE DATE(date_commande) <= CURDATE()
         `;
         
         const [rows] = await db.execute(query);

@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider  } from './context/AuthContext';
 import { PanierProvider } from './context/PanierContext';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import Home from './pages/Home';
 import Register from './pages/Register';
 import Login from './pages/Login';
@@ -15,6 +16,11 @@ import Paiement from './pages/Paiement';
 import PaymentSuccess from './pages/PaymentSuccess';
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword';
+//admin
+import ProtectedAdminRoute from './components/admin/ProtectedAdminRoute';
+import AdminDashboard from './components/admin/AdminDashboard';
+import GestionCommandes from './components/admin/GestionCommandes';
+import CommandeDetailsAdmin from './components/admin/CommandeDetailsAdmin';
 import './App.css';
 
 function App() {
@@ -32,22 +38,42 @@ function App() {
         <Router>
           <div className='App'>
             <Navbar />
-            <Routes>
-              <Route path='/' element={<Home/>}/>
-              <Route path='/register' element={<Register/>}/>
-              <Route path='/login' element={<Login/>}/>
-              <Route path="/menu" element={<Menu />} />
-              <Route path="/panier" element={<Panier />} />
-              <Route path="/checkout" element={<Checkout />} />
-              <Route path="/commande/confirmation/:id" element={<CommandeConfirmation />} />
-              <Route path="/commandes" element={<MesCommandes />} />
-              <Route path="/commande/:id" element={<CommandeConfirmation />} />
-              <Route path="/paiement/:commande_id" element={<Paiement />} />
-              <Route path="/payment/success" element={<PaymentSuccess />} />
-              <Route path="/payment/callback" element={<PaymentSuccess />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-            </Routes>
+              <Routes>
+                <Route path='/' element={<Home/>}/>
+                <Route path='/register' element={<Register/>}/>
+                <Route path='/login' element={<Login/>}/>
+                <Route path="/menu" element={<Menu />} />
+                <Route path="/panier" element={<Panier />} />
+                <Route path="/checkout" element={<Checkout />} />
+                <Route path="/commande/confirmation/:id" element={<CommandeConfirmation />} />
+                <Route path="/commandes" element={<MesCommandes />} />
+                <Route path="/commande/:id" element={<CommandeConfirmation />} />
+                <Route path="/paiement/:commande_id" element={<Paiement />} />
+                <Route path="/payment/success" element={<PaymentSuccess />} />
+                <Route path="/payment/callback" element={<PaymentSuccess />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/admin/dashboard" element={ 
+                                                        <ProtectedAdminRoute> 
+                                                          <AdminDashboard /> 
+                                                        </ProtectedAdminRoute> 
+                                                        } 
+                />
+                <Route path="/admin/commandes" element={
+                                                        <ProtectedAdminRoute>
+                                                          <GestionCommandes />
+                                                        </ProtectedAdminRoute>
+                                                      } 
+                />
+                <Route path="/admin/commandes/:id" element={
+                                                            <ProtectedAdminRoute>
+                                                              <CommandeDetailsAdmin />
+                                                            </ProtectedAdminRoute>
+                                                          } 
+                />
+
+              </Routes>
+            <Footer />
           </div>
         </Router>
       </PanierProvider>

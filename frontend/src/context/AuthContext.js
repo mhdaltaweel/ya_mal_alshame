@@ -23,9 +23,11 @@ import authService from '../services/authService';
 *   voient user mis à jour
 *   └─> Navbar affiche "Bienvenue Jean"
 **/
+
+//1. conteneur vide pour stocker les données d'authentification
 const AuthContext = createContext();
 // AuthProvider = entrepôt qui contient, useAuth = guichet 
-// value c'est un pont pour accéder aux variables
+//2. value c'est un pont pour accéder aux variables
 export const useAuth = () =>{
     const context = useContext(AuthContext);
     if(!context){
@@ -34,7 +36,7 @@ export const useAuth = () =>{
     return context;
 };
 
-
+//3. le coeur du systeme d'authentification
 export const AuthProvider = ({children}) =>{
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -47,7 +49,7 @@ export const AuthProvider = ({children}) =>{
             if(token){
                 try {
                     const userData = await authService.getMe();
-                    setUser(userData);
+                    setUser(userData.user);
                 } catch (error) {
                     console.error('error lors de la verifie authentification ' , error);
                     localStorage.removeItem('token');
@@ -99,6 +101,8 @@ export const AuthProvider = ({children}) =>{
         setUser(null);
     };
 
+
+    //C'est tout ce qui sera accessible via useAuth().
     const value = {
         user,
         loading,
@@ -115,6 +119,25 @@ export const AuthProvider = ({children}) =>{
     );
 
 };
+
+// 1. Utilisateur entre email/password dans Login.js
+//                      
+// 2. Appel de login(email, password) depuis useAuth()
+//                      
+// 3. AuthContext → authService.login() -> Backend
+//                      
+// 4. Backend valide et retourne { user, token }
+//                      
+// 5. AuthContext stocke :
+//    - token dans localStorage
+//    - user dans l'état
+//                      
+// 6. TOUS les composants utilisant useAuth()
+//    reçoivent automatiquement le nouveau user
+//                      
+// 7. Navbar affiche "Bienvenue ALTA"
+//    Menu affiche "Mon compte"
+//    etc.
 
 
 

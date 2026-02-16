@@ -112,7 +112,7 @@ exports.annulerCommande = async (req,res)=>{
         const { raison } = req.body;    // const raison = req.body.raison;
         const adminId = req.userId;     // middleware d'authentification  
 
-        await Commande.cancelByAdmin(id,raison,adminId);
+        await Commande.cancelByAdmin(id,adminId ,raison);
 
         res.status(200).json({
             success : true,
