@@ -33,7 +33,6 @@ exports.getCategorieById = async (req, res) =>{
             success:true,
             data:categorie
         });
-        res.status()
     } catch (error) {
         console.error('error lors de la recupreation des categories',error);
         res.status(500).json({

@@ -34,6 +34,10 @@ const adminService = {
         }
     },
 
+    // ////////////////////////////////////////////
+    //                 COMMANDES
+    // ////////////////////////////////////////////
+
     // chercher les commandes avec filtres
     getAllCommandes : async (filters = {}) =>{
         try {
@@ -67,10 +71,10 @@ const adminService = {
     },
 
     // accepte une commande
-    accepteCommande : async (id) => {
+    accepterCommande : async (id) => {
         try {
             // put avec axios 2ém parametre body vide {} sinon bug
-            const response = await axios.put(`${API_URL}/commandes/${id}/accpte`,{},getConfig());
+            const response = await axios.put(`${API_URL}/commandes/${id}/accepter`,{},getConfig());
             return response.data;
         } catch (error) {
             throw error.response?.data || {message : 'Erreur de connexion accepte commande'};
@@ -95,7 +99,112 @@ const adminService = {
         } catch (error) {
             throw error.response?.data || {message : 'Erreur de connexion en livraison'};
         }
+    },
+    
+    // ////////////////////////////////////////////
+    //                 Produits
+    // ////////////////////////////////////////////
+
+    // chercher tous les produits
+    getAllProduitsAdmin : async () =>{
+        try {
+            const response = await axios.get(`${API_URL}/produits`,getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || {message : 'Erreur de connexion getAllProduitsAdmin'};
+        }
+    },
+
+    // détails d'un produit
+    getProduitDetailsAdmin : async (id) =>{
+        try {
+            const response = await axios.get(`${API_URL}/produits/${id}`,getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || {message : 'Erreur de connexion produit details'};
+        }
+    },
+
+    // liste les catégories pour formulaire
+    getCategories : async () => {
+        try {
+            const response = await axios.get(`${API_URL}/produits/categories`, getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || { message: 'Erreur récupération catégories' };
+        }
+    },
+
+    // change disponibilité
+    changeAvailability : async (id) => {
+        try {
+            const response = await axios.patch(`${API_URL}/produits/${id}/disponible`,{},getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || {message : 'Erreur de connexion changeAvailability'};
+        }
+    },
+
+    // creer un produit (SuperAdmin)
+    createProduit : async (produitData) => {
+        try {
+            const response = await axios.post(`${API_URL}/produits`,produitData,getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || {message : 'Erreur de connexion createProduit'};
+        }
+    },
+
+    // modifier un produit (SuperAdmin)
+    updateProduit : async (id , produitData ) => {
+        try {
+            const response = await axios.put(`${API_URL}/produits/${id}`,produitData,getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || {message : 'Erreur de connexion updateProduit'};
+        }
+    },
+
+    // change prix (SuperAdmin)
+    updatePrix : async (id , prix) => {
+        try {
+            const response = await axios.patch(`${API_URL}/produits/${id}/prix`,{prix},getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || {message : 'Erreur de connexion updatePrix'};
+        }
+    },
+
+    // definir une promotion (SuperAdmin)
+    setPromotion : async (id , promoData ) => {
+        try {
+            const response = await axios.post(`${API_URL}/produits/${id}/promotion`,promoData,getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || {message : 'Erreur de connexion setPromotion'};
+        }
+    },
+
+    // supprimer un produit (SuperAdmin)
+    deleteProduit : async (id) => {
+        try {
+            const response = await axios.delete(`${API_URL}/produits/${id}`,getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || {message : 'Erreur de connexion deleteProduit'};
+        }
+    },
+
+    // supprimer une promotion (SuperAdmin)
+    removePromotion : async (id) => {
+        try {
+            const response = await axios.delete(`${API_URL}/produits/${id}/promotion`,getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || {message : 'Erreur de connexion removePromotion'};
+        }
     }
+
 };
 
 

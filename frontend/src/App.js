@@ -21,6 +21,9 @@ import ProtectedAdminRoute from './components/admin/ProtectedAdminRoute';
 import AdminDashboard from './components/admin/AdminDashboard';
 import GestionCommandes from './components/admin/GestionCommandes';
 import CommandeDetailsAdmin from './components/admin/CommandeDetailsAdmin';
+import GestionProduits from './components/admin/GestionProduits';
+import CreateProduit from './components/admin/CreateProduit';
+import EditProduit from './components/admin/EditProduit';
 import './App.css';
 
 function App() {
@@ -71,6 +74,21 @@ function App() {
                                                             </ProtectedAdminRoute>
                                                           } 
                 />
+                <Route path="/admin/produits" element={
+                                                      <ProtectedAdminRoute>
+                                                          <GestionProduits />
+                                                      </ProtectedAdminRoute>
+                                                  } />
+                <Route path="/admin/produits/nouveau" element={
+                                                      <ProtectedAdminRoute roles={[3]}>
+                                                          <CreateProduit />
+                                                      </ProtectedAdminRoute>
+                                                  } />
+                <Route path="/admin/produits/:id/edit" element={
+                                                      <ProtectedAdminRoute roles={[3]}>
+                                                          <EditProduit />
+                                                      </ProtectedAdminRoute>
+                                                  } />
 
               </Routes>
             <Footer />

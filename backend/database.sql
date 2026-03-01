@@ -70,6 +70,13 @@ CREATE TABLE IF NOT EXISTS produits(
     categorie_id INT NOT NULL,
     est_disponible BOOLEAN DEFAULT TRUE,
     ordre_affichage INT DEFAULT 0,
+    -- GESTION DES PRODUITS EN PROMOTION
+    prix_promo DECIMAL(10,2) NULL ,
+    pourcentage_reduction DECIMAL(5,2) NULL,
+    date_debut_promo DATETIME NULL,
+    date_fin_promo DATETIME NULL,
+    updated_by INT NULL ,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     -- Clé étrangère vers la table categories
     FOREIGN KEY (categorie_id) REFERENCES categories(id) ON DELETE RESTRICT ON UPDATE CASCADE
 );

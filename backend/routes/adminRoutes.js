@@ -3,6 +3,7 @@ const router = express.Router();
 const authMiddleware = require('../middleware/auth');
 const authorize = require('../middleware/authorize');
 const adminController = require('../controllers/adminController');
+const produitAdminController = require('../controllers/produitAdminController');
 
 // route de test accessible par admin 2 et superAdmin 3 
 router.get('/test', authMiddleware, authorize(2 , 3), adminController.testAdminAccess);
@@ -13,8 +14,29 @@ router.get('/dashboard/stats', authMiddleware,authorize(2,3) , adminController.g
 // gestion des commades 
 router.get('/commandes',authMiddleware , authorize(2,3), adminController.getAllCommandes);
 router.get('/commandes/:id',authMiddleware,authorize(2,3) ,adminController.getCommandeDetails);
-router.put('/commandes/:id/accpter',authMiddleware,authorize(2,3),adminController.accepteCommande);
+router.put('/commandes/:id/accepter',authMiddleware,authorize(2,3),adminController.accepterCommande);
 router.put('/commandes/:id/annuler',authMiddleware,authorize(2,3),adminController.annulerCommande);
 router.put('/commandes/:id/livraison',authMiddleware,authorize(2,3),adminController.mettreEnLivraison);
+
+////////////////////////////////////////////////////
+//      gestion des Produits Admin + SuperAdmin
+////////////////////////////////////////////////////
+router.get('/produits' , authMiddleware , authorize(2,3) ,produitAdminController.getAllProduitsAdmin);
+router.get('/produits/categories',authMiddleware,authorize(2,3),produitAdminController.getAllCategories);
+router.get('/produits/:id',authMiddleware,authorize(2,3),produitAdminController.getProduitDetailsAdmin);
+router.patch('/produits/:id/disponible',authMiddleware,authorize(2,3),produitAdminController.changeAvailability);
+
+////////////////////////////////////////////////////
+//       gestion des Produits SuperAdmin
+////////////////////////////////////////////////////
+router.post('/produits',authMiddleware,authorize(3),produitAdminController.createProduit);
+router.put('/produits/:id',authMiddleware,authorize(3),produitAdminController.updateProduit);
+router.delete('/produits/:id',authMiddleware,authorize(3),produitAdminController.deleteProduit);
+router.patch('/produits/:id/prix',authMiddleware,authorize(3),produitAdminController.updatePrix);
+router.post('/produits/:id/promotion',authMiddleware,authorize(3),produitAdminController.setPromotion);
+router.delete('/produits/:id/promotion',authMiddleware,authorize(3),produitAdminController.removePromotion);
+
+
+
 
 module.exports = router;

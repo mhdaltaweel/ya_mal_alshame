@@ -10,6 +10,12 @@ const { isAuthenticated } = useAuth();
 const { addToPanier } = usePanier();
 const [adding, setAdding] = useState(false);
 
+// Vérifier si la promotion est active
+const now = new Date();
+const promoActive = produit.prix_promo &&
+    (!produit.date_debut_promo || new Date(produit.date_debut_promo) <= now) &&
+    (!produit.date_fin_promo || new Date(produit.date_fin_promo) >= now);
+
 
 const handleClick = () => {
     navigate(`/produit/${produit.id}`);
@@ -47,8 +53,28 @@ return (
         <p className="produit-description">{produit.description}</p>
         )}
     </div>
+    <div className="produit-card-header">
+        {produit.image && (
+            <img
+                src={produit.image}
+                alt={produit.nom}
+                className="produit-image"
+                onError={(e) => { e.target.style.display = 'none'; }}
+            />
+        )}
+    </div>
+
     <div className="produit-card-footer">
-        <span className="produit-prix">KD {parseFloat(produit.prix).toFixed(3)}</span>
+        <div className="produit-prix-container">
+            {promoActive ? (
+                <>
+                    <span className="produit-prix-ancien">KD {parseFloat(produit.prix).toFixed(3)}</span>
+                    <span className="produit-prix produit-prix-promo">KD {parseFloat(produit.prix_promo).toFixed(3)}</span>
+                </>
+            ) : (
+                <span className="produit-prix">KD {parseFloat(produit.prix).toFixed(3)}</span>
+            )}
+        </div>
         <button 
             className="btn-ajouter"
             onClick={handleAddToCart}

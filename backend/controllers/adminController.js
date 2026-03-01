@@ -85,12 +85,12 @@ exports.getCommandeDetails = async (req,res) =>{
 };
 
 // accepter une commande (payee -> accepter)
-exports.accepteCommande = async (req,res) =>{
+exports.accepterCommande = async (req,res) =>{
     try {
         const { id } = req.params;
         const adminId = req.userId;
 
-        await Commande.accpteCommande(id , adminId);
+        await Commande.accepterCommande(id , adminId);
 
         res.status(200).json({
             success : true,

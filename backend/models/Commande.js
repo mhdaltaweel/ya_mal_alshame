@@ -365,7 +365,7 @@ class Commande{
 
     // Admin - Accepter une commande (payee -> accepter)
     // PS :  pour le moment on ne gere pas adminId donc y a pas de trce d'admin
-    static async accpteCommande(commandeId , adminId){
+    static async accepterCommande(commandeId , adminId){
         const query = `
                 UPDATE commandes
                 SET status = 'acceptee',
