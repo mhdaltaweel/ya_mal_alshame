@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams , useNavigate} from 'react-router-dom';
 import paiementService from '../services/paiementService';
+import { usePanier } from '../context/PanierContext';
 import './PaymentSuccess.css';
 
 const PaymentSuccess = () =>{
     // (pas setSearchParams)
     // on a juste besoin de lire les paramètres de l'URL, pas de les modifier.
-    const [searchParams] = useSearchParams(); 
+    const [searchParams] = useSearchParams();
     const navigate = useNavigate();
+    const { refrechPanier } = usePanier();
     const [loading , setLoading] = useState(true);
     const [paiementStatus , setPaiementStatus] = useState(null);
     const [error , setError] = useState('');
@@ -35,6 +37,11 @@ const PaymentSuccess = () =>{
 
                 localStorage.removeItem('tap_charge_id');
                 localStorage.removeItem('commande_paiement_id');
+
+                // vider le panier côté frontend après paiement réussi
+                if (reponse.data.statut === 'reussi') {
+                    await refrechPanier();
+                }
 
                 if (reponse.data.statut === 'reussi' && commandeId) {
                     setTimeout(() => {

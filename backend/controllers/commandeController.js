@@ -75,11 +75,22 @@ exports.createCommande = async (req,res) =>{
             }))
         };
 
-        // creationde commande
-        const {commande_id , numero_commande } = await Commande.create(commandeData);
+        // verifier si une commande en_attente existe deja
+        const existingCommande = await Commande.findPendingByUser(userId);
 
-        // vider le panier apres la creation de commande
-        await Panier.clearPanier(userId);
+        let commande_id, numero_commande;
+
+        if (existingCommande) {
+            // mettre à jour la commande existante avec les nouveaux articles
+            await Commande.updateFromPanier(existingCommande.id, commandeData);
+            commande_id = existingCommande.id;
+            numero_commande = existingCommande.numero_commande;
+        } else {
+            // creer une nouvelle commande
+            const result = await Commande.create(commandeData);
+            commande_id = result.commande_id;
+            numero_commande = result.numero_commande;
+        }
 
         // chercher la commande complete
         const commandeDetails = await Commande.getDetails(commande_id , userId);

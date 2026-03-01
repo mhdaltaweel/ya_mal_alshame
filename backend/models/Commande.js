@@ -437,7 +437,94 @@ class Commande{
         const [rows] = await db.execute(query);
         return rows[0];
     }
-    
+
+    // chercher le user_id d'une commande (pour usage interne/webhook)
+    static async getUserIdByCommandeId(commandeId) {
+        const query = `SELECT user_id FROM commandes WHERE id = ?`;
+        const [rows] = await db.execute(query, [commandeId]);
+        return rows[0]?.user_id || null;
+    }
+
+    // chercher une commande en_attente d'un utilisateur
+    static async findPendingByUser(userId) {
+        const query = `
+            SELECT id, numero_commande
+            FROM commandes
+            WHERE user_id = ? AND status = 'en_attente' AND est_annulee = 0
+            ORDER BY date_commande DESC
+            LIMIT 1
+        `;
+        const [rows] = await db.execute(query, [userId]);
+        return rows[0] || null;
+    }
+
+    // mettre à jour une commande en_attente avec les nouvelles données du panier
+    static async updateFromPanier(commandeId, commandeData) {
+        const {
+            adresse_livraison, sous_total, frais_livraison,
+            montants_reduction, total_prix, type_commande,
+            instructions_speciales, items
+        } = commandeData;
+
+        const connection = await db.getConnection();
+        try {
+            await connection.beginTransaction();
+
+            // mettre à jour la commande
+            await connection.execute(
+                `UPDATE commandes SET
+                    adresse_livraison = ?,
+                    sous_total = ?,
+                    frais_livraison = ?,
+                    montants_reduction = ?,
+                    total_prix = ?,
+                    type_commande = ?,
+                    instructions_speciales = ?,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?`,
+                [
+                    adresse_livraison || null,
+                    sous_total, frais_livraison, montants_reduction,
+                    total_prix, type_commande,
+                    instructions_speciales || null,
+                    commandeId
+                ]
+            );
+
+            // supprimer les anciens details
+            await connection.execute(
+                `DELETE FROM details_commandes WHERE commande_id = ?`,
+                [commandeId]
+            );
+
+            // inserer les nouveaux details
+            for (const item of items) {
+                await connection.execute(
+                    `INSERT INTO details_commandes (
+                        commande_id, produit_id, nom_produit, quantite, prix_unitaire, sous_total
+                    ) VALUES (?, ?, ?, ?, ?, ?)`,
+                    [
+                        commandeId,
+                        item.produit_id,
+                        item.nom_produit,
+                        item.quantite,
+                        item.prix_unitaire,
+                        item.sous_total
+                    ]
+                );
+            }
+
+            await connection.commit();
+            return commandeId;
+        } catch (error) {
+            await connection.rollback();
+            throw error;
+        } finally {
+            connection.release();
+        }
+    }
+
+
 }
 
 

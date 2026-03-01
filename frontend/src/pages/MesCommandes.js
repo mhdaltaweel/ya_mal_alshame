@@ -184,14 +184,14 @@ const MesCommandes = () => {
                   >
                     Voir les détails
                   </Link>
-                  {/* {commande.status === 'en_attente' && (
+                  {commande.status === 'en_attente' && (
                     <button 
                       onClick={() => handleCancelCommande(commande.id)}
                       className="btn btn-cancel"
                     >
                       Annuler
                     </button>
-                  )} */}
+                  )}
                 </div>
               </div>
             ))}

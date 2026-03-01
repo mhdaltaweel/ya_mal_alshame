@@ -8,7 +8,7 @@ import './Checkout.css';
 
 const Checkout = () =>{
     const { isAuthenticated ,user} = useAuth();
-    const { panier } = usePanier();
+    const { panier , refrechPanier } = usePanier();
     const navigate = useNavigate();
 
     const [formData , setFormData] = useState({
@@ -79,6 +79,9 @@ const Checkout = () =>{
         try {
             const reponse = await CommandeService.createCommande(formData);
             if(reponse.success){
+
+                // refresher le panier
+                await refrechPanier();
                 //rediriger vers la page de cofimation
                 navigate(`/commande/confirmation/${reponse.data.commande_id}`);
             }

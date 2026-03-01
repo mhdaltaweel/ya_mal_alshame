@@ -2,6 +2,7 @@ const Commande = require('../models/Commande');
 const Paiement = require('../models/Paiement');
 const User = require('../models/User');
 const tapService = require('../services/tapService');
+const Panier = require('../models/Panier');
 
 
 //initier un paiement 
@@ -122,6 +123,10 @@ exports.verifierPaiement = async(req,res) =>{
             nouveauStatut = 'reussi';
             // mettre à jour le statut de la commande 
             await Commande.updateStatus(paiement.commande_id ,'payee')
+            
+            //vider le panier après paiement réussi
+            await Panier.clearPanier(userId);
+
         }else if(tapCharge.status === 'FAILED'){
             nouveauStatut ='echoue';
         }
@@ -187,6 +192,12 @@ exports.webhookTap = async (req, res) => {
             nouveauStatut = 'reussi';
             // Mettre à jour le statut de la commande
             await Commande.updateStatus(paiement.commande_id, 'payee');
+
+            // cherche userId depuis la commande
+            const userId = await Commande.getUserIdByCommandeId(paiement.commande_id);
+            if(userId){
+                await Panier.clearPanier(userId);
+            }
         } else if (status === 'FAILED') {
             nouveauStatut = 'echoue';
         }
