@@ -203,6 +203,86 @@ const adminService = {
         } catch (error) {
             throw error.response?.data || {message : 'Erreur de connexion removePromotion'};
         }
+    },
+
+    // ============================================
+    // RAPPORTS (SuperAdmin uniquement)
+    // ============================================
+
+    // Rapport bilan (jour / semaine / mois)
+    getRapportBilan: async (periode = 'jour') => {
+        try {
+            const response = await axios.get(`${API_URL}/rapports/bilan?periode=${periode}`, getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || { message: 'Erreur getRapportBilan' };
+        }
+    },
+
+    // Rapport date précise
+    getRapportDatePrecise: async (date) => {
+        try {
+            const response = await axios.get(`${API_URL}/rapports/date?date=${date}`, getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || { message: 'Erreur getRapportDatePrecise' };
+        }
+    },
+
+    // Rapport période personnalisée
+    getRapportPeriode: async (dateDebut, dateFin) => {
+        try {
+            const response = await axios.get(
+                `${API_URL}/rapports/periode?dateDebut=${dateDebut}&dateFin=${dateFin}`,
+                getConfig()
+            );
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || { message: 'Erreur getRapportPeriode' };
+        }
+    },
+
+    // Télécharger PDF
+    exportPDF: async (params = {}) => {
+        try {
+            const query = new URLSearchParams(params).toString();
+            const response = await axios.get(
+                `${API_URL}/rapports/export/pdf?${query}`,
+                { ...getConfig(), responseType: 'blob' }
+            );
+            // Déclencher le téléchargement
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `rapport_${params.date || params.periode || 'export'}.pdf`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            throw error.response?.data || { message: 'Erreur export PDF' };
+        }
+    },
+
+    // Télécharger Excel
+    exportExcel: async (params = {}) => {
+        try {
+            const query = new URLSearchParams(params).toString();
+            const response = await axios.get(
+                `${API_URL}/rapports/export/excel?${query}`,
+                { ...getConfig(), responseType: 'blob' }
+            );
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `rapport_${params.date || params.periode || 'export'}.xlsx`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            throw error.response?.data || { message: 'Erreur export Excel' };
+        }
     }
 
 };

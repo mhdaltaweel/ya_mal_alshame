@@ -65,6 +65,13 @@ const Navbar = () => {
                   </li>
                 </>
               )}
+              {roleHelper.isSuperAdmin(user) && (
+                <>
+                  <li className="navbar-item">
+                    <Link to="/admin/rapports" className="navbar-link">Rapport</Link>
+                  </li>
+                </>
+              )}
 
               <li className="navbar-item">
                 <span className="navbar-user">

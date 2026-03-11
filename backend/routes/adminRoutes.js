@@ -4,6 +4,8 @@ const authMiddleware = require('../middleware/auth');
 const authorize = require('../middleware/authorize');
 const adminController = require('../controllers/adminController');
 const produitAdminController = require('../controllers/produitAdminController');
+const rapportController = require('../controllers/rapportController');
+
 
 // route de test accessible par admin 2 et superAdmin 3 
 router.get('/test', authMiddleware, authorize(2 , 3), adminController.testAdminAccess);
@@ -36,6 +38,14 @@ router.patch('/produits/:id/prix',authMiddleware,authorize(3),produitAdminContro
 router.post('/produits/:id/promotion',authMiddleware,authorize(3),produitAdminController.setPromotion);
 router.delete('/produits/:id/promotion',authMiddleware,authorize(3),produitAdminController.removePromotion);
 
+////////////////////////////////////////////////////
+//       Rapports - SuperAdmin uniquement
+////////////////////////////////////////////////////
+router.get('/rapports/bilan', authMiddleware, authorize(3), rapportController.getRapportBilan);
+router.get('/rapports/date', authMiddleware, authorize(3), rapportController.getRapportDatePrecise);
+router.get('/rapports/periode', authMiddleware, authorize(3), rapportController.getRapportPeriodePersonnalisee);
+router.get('/rapports/export/pdf', authMiddleware, authorize(3), rapportController.exportRapportPDF);
+router.get('/rapports/export/excel', authMiddleware, authorize(3), rapportController.exportRapportExcel);
 
 
 

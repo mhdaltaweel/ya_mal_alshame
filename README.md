@@ -10,7 +10,7 @@ Restaurant online ordering system built with React and Node.js/Express.
 ```bash
 cd backend
 npm install                  # Install dependencies
-npm install pdfkit xlsx
+npm install pdfkit exceljs
 npm run dev                 # Start development server with nodemon (port 5000)
 npm start                   # Start production server
 ```

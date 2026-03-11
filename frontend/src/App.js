@@ -24,6 +24,7 @@ import CommandeDetailsAdmin from './components/admin/CommandeDetailsAdmin';
 import GestionProduits from './components/admin/GestionProduits';
 import CreateProduit from './components/admin/CreateProduit';
 import EditProduit from './components/admin/EditProduit';
+import Rapports from './components/admin/Rapports';
 import './App.css';
 
 function App() {
@@ -87,6 +88,11 @@ function App() {
                 <Route path="/admin/produits/:id/edit" element={
                                                       <ProtectedAdminRoute roles={[3]}>
                                                           <EditProduit />
+                                                      </ProtectedAdminRoute>
+                                                  } />
+                <Route path="/admin/rapports" element={
+                                                      <ProtectedAdminRoute roles={[3]}>
+                                                          <Rapports />
                                                       </ProtectedAdminRoute>
                                                   } />
 
