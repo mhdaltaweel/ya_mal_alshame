@@ -283,7 +283,50 @@ const adminService = {
         } catch (error) {
             throw error.response?.data || { message: 'Erreur export Excel' };
         }
+    },
+
+    // ============================================
+    // CLIENTS (SuperAdmin uniquement)
+    // ============================================
+
+    // Lister tous les clients avec stats
+    getAllClients: async (limit = 50, offset = 0, search = '') => {
+        try {
+            const params = new URLSearchParams();
+            params.append('limit', limit);
+            params.append('offset', offset);
+            if (search) params.append('search', search);
+
+            const response = await axios.get(`${API_URL}/clients?${params}`, getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || { message: 'Erreur getAllClients' };
+        }
+    },
+
+    // Détails d'un client + produits achetés
+    getClientDetails: async (id) => {
+        try {
+            const response = await axios.get(`${API_URL}/clients/${id}`, getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || { message: 'Erreur getClientDetails' };
+        }
+    },
+
+    // Historique commandes d'un client
+    getClientCommandes: async (id, limit = 50, offset = 0) => {
+        try {
+            const params = new URLSearchParams();
+            params.append('limit', limit);
+            params.append('offset', offset);
+            const response = await axios.get(`${API_URL}/clients/${id}/commandes?${params}`, getConfig());
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || { message: 'Erreur getClientCommandes' };
+        }
     }
+
 
 };
 

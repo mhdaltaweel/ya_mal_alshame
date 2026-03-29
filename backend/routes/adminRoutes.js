@@ -5,6 +5,7 @@ const authorize = require('../middleware/authorize');
 const adminController = require('../controllers/adminController');
 const produitAdminController = require('../controllers/produitAdminController');
 const rapportController = require('../controllers/rapportController');
+const clientController = require('../controllers/clientController');
 
 
 // route de test accessible par admin 2 et superAdmin 3 
@@ -46,6 +47,14 @@ router.get('/rapports/date', authMiddleware, authorize(3), rapportController.get
 router.get('/rapports/periode', authMiddleware, authorize(3), rapportController.getRapportPeriodePersonnalisee);
 router.get('/rapports/export/pdf', authMiddleware, authorize(3), rapportController.exportRapportPDF);
 router.get('/rapports/export/excel', authMiddleware, authorize(3), rapportController.exportRapportExcel);
+
+
+////////////////////////////////////////////////////
+//       Clients - SuperAdmin uniquement
+////////////////////////////////////////////////////
+router.get('/clients', authMiddleware, authorize(3), clientController.getAllClients);
+router.get('/clients/:id', authMiddleware, authorize(3), clientController.getClientDetails);
+router.get('/clients/:id/commandes', authMiddleware, authorize(3), clientController.getClientCommandes);
 
 
 

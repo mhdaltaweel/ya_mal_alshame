@@ -89,5 +89,109 @@ class User {
         return result.affectedRows > 0;
 
     }
+
+    // ------------------ Admin : Gestion clients ----------------
+    
+    // SuperAmin - lister tous les clients avec stats
+    static async getAllClients(limit = 50 , offset = 0 , searchterm = ''){
+        const safeLimit = Math.max(1, Math.min(parseInt(limit) || 50, 1000));
+        const safeOffset = Math.max(0, parseInt(offset) || 0);
+
+        let whereClause = 'WHERE u.role_id = 1';
+        const params = [];
+
+        if(searchterm){
+            whereClause += ` AND (u.nom LIKE ? OR u.prenom LIKE ? OR u.email LIKE ? OR u.telephone LIKE ?)`;
+            const term = `%${searchterm}%`;
+            params.push(term,term,term,term);
+        }
+
+        const query = `
+                SELECT u.id , u.nom , u.prenom ,u.email , u.telephone,
+                        COUNT(c.id) AS nb_commandes,
+                        COALESCE( SUM( CASE WHEN c.status != 'annulee' THEN c.total_prix ELSE 0 END) , 0)  AS total_depense,
+                        MAX(c.date_commande) AS derniere_commande
+                FROM users u LEFT JOIN commandes c ON u.id = c.user_id
+                ${whereClause}
+                GROUP BY u.id
+                ORDER BY total_depense DESC
+                LIMIT ${safeOffset}, ${safeLimit}
+        `;
+        const [rows] = await db.execute(query , params);
+        return rows;
+    }
+
+    // SuperAdmin - compter les clients (pour pagination)
+    static async countClients(searchterm = '') {
+        let whereClause = 'WHERE u.role_id = 1';
+        const params = [];
+
+        if(searchterm) {
+            whereClause += ` AND (u.nom LIKE ? OR u.prenom LIKE ? OR u.email LIKE ? OR u.telephone LIKE ?)`;
+            const term = `%${searchterm}%`;
+            params.push(term, term, term, term);
+        }
+
+        const query = `
+                SELECT COUNT(*) AS total
+                FROM users u ${whereClause}
+        `;
+        const [rows] = await db.execute(query, params);
+        return rows[0].total;
+    }
+
+    // superAdmin - details d'un client avec stats
+    static async getClientDetails(clientId){
+        const query = `
+            SELECT u.id , u.nom , u.prenom , u.email , u.telephone,
+                    COUNT(c.id) AS nb_commandes,
+                    COALESCE( SUM( CASE WHEN c.status != 'annulee' THEN c.total_prix ELSE 0 END) ) AS total_depense,
+                    COALESCE( AVG( CASE WHEN c.status != 'annulee' THEN c.total_prix ELSE NULL END ) ) AS panier_moyen,
+                    MIN(c.date_commande) AS premiere_commande,
+                    MAX(c.date_commande) AS derniere_commande,
+                    SUM( CASE WHEN c.status = 'annulee' THEN 1 ELSE 0 END ) AS commandes_annulees
+            FROM users u LEFT JOIN commandes c ON u.id = c.user_id
+            WHERE u.id = ? AND u.role_id = 1
+            GROUP BY u.id
+        `;
+        const [rows] = await db.execute(query , [clientId]);
+        return rows[0];
+    }
+
+    // SuperAdmin - historique commandes d'un client
+    static async getClientCommandes(clientId , limit = 50 , offset = 0){
+        const safeLimit = Math.max(1, Math.min(parseInt(limit) || 50, 1000));
+        const safeOffset = Math.max(0, parseInt(offset) || 0);
+
+        const query = `
+                SELECT c.id , c.numero_commande , c.date_commande , c.total_prix ,
+                        c.status , c.type_commande, c.adresse_livraison , c.est_annulee
+                FROM commandes c
+                WHERE c.user_id = ?
+                ORDER BY c.date_commande DESC
+                LIMIT ${safeOffset}, ${safeLimit}
+        `;
+        const [rows] = await db.execute(query , [clientId]);
+        return rows;
+    }
+
+    // SuperAdmin - produits achetés par un client (avec quantités totales)
+    static async getClientProduitsAchetes(clientId){
+        const query = `
+            SELECT dc.nom_produit,
+                    SUM(dc.quantite) as quantite_totale,
+                    SUM(dc.sous_total) as total_depense,
+                    COUNT(DISTINCT dc.commande_id) as nb_commandes,
+                    MAX(c.date_commande) as dernier_achat
+            FROM details_commandes dc
+                    JOIN commandes c ON dc.commande_id = c.id
+            WHERE c.user_id = ? AND c.status != 'annulee'
+            GROUP BY dc.nom_produit
+            ORDER BY quantite_totale DESC
+        `;
+        const [rows] = await db.execute(query, [clientId]);
+        return rows;
+    }
+
 }
 module.exports = User;

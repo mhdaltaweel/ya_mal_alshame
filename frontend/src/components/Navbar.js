@@ -70,6 +70,9 @@ const Navbar = () => {
                   <li className="navbar-item">
                     <Link to="/admin/rapports" className="navbar-link">Rapport</Link>
                   </li>
+                  <li className="navbar-item">
+                    <Link to="/admin/clients" className="navbar-link">Clients</Link>
+                  </li>
                 </>
               )}
 
