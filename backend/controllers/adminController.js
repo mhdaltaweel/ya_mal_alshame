@@ -164,4 +164,39 @@ exports.getDashbordStats = async (req,res) =>{
             message : 'Erreur lors de la récupération des statistiques'
         });
     }
-}
+};
+
+// SSE service sent event Notifications temps réel 
+const sseClients = new Map();
+
+exports.broadcastNewOrder = (payload) => {
+    const data = JSON.stringify(payload);
+    for (const [key, res] of sseClients.entries()) {
+        try {
+            res.write(`event: nouvelle_commande\ndata: ${data}\n\n`);
+        } catch (err) {
+            sseClients.delete(key);
+        }
+    }
+};
+
+exports.sseStream = (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders();
+
+    const clientKey = `${req.userId}_${Date.now()}`;
+    sseClients.set(clientKey, res);
+
+    const heartbeat = setInterval(() => {
+        try { res.write(': heartbeat\n\n'); }
+        catch { clearInterval(heartbeat); }
+    }, 25000);
+
+    req.on('close', () => {
+        clearInterval(heartbeat);
+        sseClients.delete(clientKey);
+    });
+};

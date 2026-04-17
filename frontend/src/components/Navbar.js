@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { usePanier } from '../context/PanierContext';
 import roleHelper from '../utils/roleHelper';
+import NotificationBell from './admin/NotificationBell';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -62,6 +63,9 @@ const Navbar = () => {
                   </li>
                   <li className="navbar-item">
                     <Link to="/admin/produits" className="navbar-link">Produits</Link>
+                  </li>
+                  <li className="navbar-item">
+                    <NotificationBell />
                   </li>
                 </>
               )}

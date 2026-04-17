@@ -57,5 +57,13 @@ router.get('/clients/:id', authMiddleware, authorize(3), clientController.getCli
 router.get('/clients/:id/commandes', authMiddleware, authorize(3), clientController.getClientCommandes);
 
 
+////////////////////////////////////////////////////
+//      notifications
+////////////////////////////////////////////////////
+
+// SSE — notifications temps réel (admin + superAdmin)
+router.get('/notifications/stream', authMiddleware, authorize(2, 3), adminController.sseStream);
+
+
 
 module.exports = router;

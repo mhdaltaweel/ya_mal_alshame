@@ -1,6 +1,7 @@
 const Commande = require('../models/Commande');
 const Panier = require('../models/Panier');
 const {validationResult} = require('express-validator');
+const { broadcastNewOrder } = require('./adminController');
 
 
 // Creer une commande depuis le panier
@@ -94,6 +95,16 @@ exports.createCommande = async (req,res) =>{
 
         // chercher la commande complete
         const commandeDetails = await Commande.getDetails(commande_id , userId);
+
+        // Notifier les admins en temps reel
+        broadcastNewOrder({
+            commande_id , 
+            numero_commande , 
+            client_id : userId , 
+            total_prix , 
+            type_commande , 
+            date : new Date().toISOString()
+        });
 
         res.status(201).json({
             success : true,

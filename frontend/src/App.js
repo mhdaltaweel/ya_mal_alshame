@@ -27,6 +27,8 @@ import EditProduit from './components/admin/EditProduit';
 import Rapports from './components/admin/Rapports';
 import GestionClients from './components/admin/GestionClients';
 import ClientDetails from './components/admin/ClientDetails';
+import { NotificationProvider } from './context/NotificationContext';
+import NotificationToast from './components/admin/NotificationToast';
 import './App.css';
 
 function App() {
@@ -40,79 +42,82 @@ function App() {
   return (
 
     <AuthProvider>
-      <PanierProvider>
-        <Router>
-          <div className='App'>
-            <Navbar />
-              <Routes>
-                <Route path='/' element={<Home/>}/>
-                <Route path='/register' element={<Register/>}/>
-                <Route path='/login' element={<Login/>}/>
-                <Route path="/menu" element={<Menu />} />
-                <Route path="/panier" element={<Panier />} />
-                <Route path="/checkout" element={<Checkout />} />
-                <Route path="/commande/confirmation/:id" element={<CommandeConfirmation />} />
-                <Route path="/commandes" element={<MesCommandes />} />
-                <Route path="/commande/:id" element={<CommandeConfirmation />} />
-                <Route path="/paiement/:commande_id" element={<Paiement />} />
-                <Route path="/payment/success" element={<PaymentSuccess />} />
-                <Route path="/payment/callback" element={<PaymentSuccess />} />
-                <Route path="/forgot-password" element={<ForgotPassword />} />
-                <Route path="/reset-password" element={<ResetPassword />} />
-                <Route path="/admin/dashboard" element={ 
-                                                        <ProtectedAdminRoute> 
-                                                          <AdminDashboard /> 
-                                                        </ProtectedAdminRoute> 
-                                                        } 
-                />
-                <Route path="/admin/commandes" element={
-                                                        <ProtectedAdminRoute>
-                                                          <GestionCommandes />
-                                                        </ProtectedAdminRoute>
-                                                      } 
-                />
-                <Route path="/admin/commandes/:id" element={
-                                                            <ProtectedAdminRoute>
-                                                              <CommandeDetailsAdmin />
-                                                            </ProtectedAdminRoute>
+      <NotificationProvider>
+        <PanierProvider>
+          <Router>
+            <div className='App'>
+              <NotificationToast />
+              <Navbar />
+                <Routes>
+                  <Route path='/' element={<Home/>}/>
+                  <Route path='/register' element={<Register/>}/>
+                  <Route path='/login' element={<Login/>}/>
+                  <Route path="/menu" element={<Menu />} />
+                  <Route path="/panier" element={<Panier />} />
+                  <Route path="/checkout" element={<Checkout />} />
+                  <Route path="/commande/confirmation/:id" element={<CommandeConfirmation />} />
+                  <Route path="/commandes" element={<MesCommandes />} />
+                  <Route path="/commande/:id" element={<CommandeConfirmation />} />
+                  <Route path="/paiement/:commande_id" element={<Paiement />} />
+                  <Route path="/payment/success" element={<PaymentSuccess />} />
+                  <Route path="/payment/callback" element={<PaymentSuccess />} />
+                  <Route path="/forgot-password" element={<ForgotPassword />} />
+                  <Route path="/reset-password" element={<ResetPassword />} />
+                  <Route path="/admin/dashboard" element={ 
+                                                          <ProtectedAdminRoute> 
+                                                            <AdminDashboard /> 
+                                                          </ProtectedAdminRoute> 
                                                           } 
-                />
-                <Route path="/admin/produits" element={
-                                                      <ProtectedAdminRoute>
-                                                          <GestionProduits />
-                                                      </ProtectedAdminRoute>
-                                                  } />
-                <Route path="/admin/produits/nouveau" element={
-                                                      <ProtectedAdminRoute roles={[3]}>
-                                                          <CreateProduit />
-                                                      </ProtectedAdminRoute>
-                                                  } />
-                <Route path="/admin/produits/:id/edit" element={
-                                                      <ProtectedAdminRoute roles={[3]}>
-                                                          <EditProduit />
-                                                      </ProtectedAdminRoute>
-                                                  } />
-                <Route path="/admin/rapports" element={
-                                                      <ProtectedAdminRoute roles={[3]}>
-                                                          <Rapports />
-                                                      </ProtectedAdminRoute>
-                                                  } />
-                <Route path="/admin/clients" element={
-                                                      <ProtectedAdminRoute roles={[3]}>
-                                                          <GestionClients />
-                                                      </ProtectedAdminRoute>
-                                                  } />
-                <Route path="/admin/clients/:id" element={
-                                                      <ProtectedAdminRoute roles={[3]}>
-                                                          <ClientDetails />
-                                                      </ProtectedAdminRoute>
-                                                  } />
+                  />
+                  <Route path="/admin/commandes" element={
+                                                          <ProtectedAdminRoute>
+                                                            <GestionCommandes />
+                                                          </ProtectedAdminRoute>
+                                                        } 
+                  />
+                  <Route path="/admin/commandes/:id" element={
+                                                              <ProtectedAdminRoute>
+                                                                <CommandeDetailsAdmin />
+                                                              </ProtectedAdminRoute>
+                                                            } 
+                  />
+                  <Route path="/admin/produits" element={
+                                                        <ProtectedAdminRoute>
+                                                            <GestionProduits />
+                                                        </ProtectedAdminRoute>
+                                                    } />
+                  <Route path="/admin/produits/nouveau" element={
+                                                        <ProtectedAdminRoute roles={[3]}>
+                                                            <CreateProduit />
+                                                        </ProtectedAdminRoute>
+                                                    } />
+                  <Route path="/admin/produits/:id/edit" element={
+                                                        <ProtectedAdminRoute roles={[3]}>
+                                                            <EditProduit />
+                                                        </ProtectedAdminRoute>
+                                                    } />
+                  <Route path="/admin/rapports" element={
+                                                        <ProtectedAdminRoute roles={[3]}>
+                                                            <Rapports />
+                                                        </ProtectedAdminRoute>
+                                                    } />
+                  <Route path="/admin/clients" element={
+                                                        <ProtectedAdminRoute roles={[3]}>
+                                                            <GestionClients />
+                                                        </ProtectedAdminRoute>
+                                                    } />
+                  <Route path="/admin/clients/:id" element={
+                                                        <ProtectedAdminRoute roles={[3]}>
+                                                            <ClientDetails />
+                                                        </ProtectedAdminRoute>
+                                                    } />
 
-              </Routes>
-            <Footer />
-          </div>
-        </Router>
-      </PanierProvider>
+                </Routes>
+              <Footer />
+            </div>
+          </Router>
+        </PanierProvider>
+      </NotificationProvider>
     </AuthProvider>
   );
 }
