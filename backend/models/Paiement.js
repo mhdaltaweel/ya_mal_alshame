@@ -133,6 +133,32 @@ class Paiement {
         return rows;
     }
 
+    // change le statut SEULMENT si le paiement est encore en_attente
+    // éviter de traiter 2 fois le meme paiement (verifier + webhook en meme temps)
+    static async changerStatutSiEnAttente(paiementId , statut , reference_externe = null){
+        const query = `
+            UPDATE paiements
+            SET statut = ?,
+                reference_externe = COALESCE(? , reference_externe) ,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND statut = 'en_attente'
+        `;
+        const [result] = await db.execute(query , [statut , reference_externe , paiementId]);
+        return result.affectedRows > 0;
+    }
+
+    // annuler les paiements en attente d'une commande (ancien lien tep devient invalide)
+    static async annulerPaiementsEnAttente(commandeId){
+        const query = `
+            UPDATE paiements
+            SET statut = 'annule', updated_at = CURRENT_TIMESTAMP
+            WHERE commande_id = ? AND statut = 'en_attente'
+        `;
+        const [result] = await db.execute(query , [commandeId]);
+        return result.affectedRows;
+    }
+
+
 
 }
 

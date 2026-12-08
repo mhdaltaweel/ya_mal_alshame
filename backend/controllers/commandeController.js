@@ -1,5 +1,6 @@
 const Commande = require('../models/Commande');
 const Panier = require('../models/Panier');
+const Paiement = require('../models/Paiement');
 const {validationResult} = require('express-validator');
 const { broadcastNewOrder } = require('./adminController');
 
@@ -82,6 +83,11 @@ exports.createCommande = async (req,res) =>{
         let commande_id, numero_commande;
 
         if (existingCommande) {
+            // ........................<>............................. //
+            // le contenu/montant change -> les anciens liens de paiement en doivent plus valoir
+            await Paiement.annulerPaiementsEnAttente(existingCommande.id);
+            // ........................<>............................ //
+
             // mettre à jour la commande existante avec les nouveaux articles
             await Commande.updateFromPanier(existingCommande.id, commandeData);
             commande_id = existingCommande.id;

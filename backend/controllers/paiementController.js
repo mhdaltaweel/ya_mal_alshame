@@ -4,6 +4,71 @@ const User = require('../models/User');
 const tapService = require('../services/tapService');
 const Panier = require('../models/Panier');
 
+// comparer des montants sans erreur d'arrondi (DECIMAL(10,2) en base)
+const enCentimes = (montant) => Math.round(Number(montant) * 100);
+
+// la charge Tap correspond-elle bien à CE paiement et à CETTE commande ?
+const chargeCorrespond = (tapCharge, paiement, commande) =>
+    tapCharge.id === paiement.transaction_id &&
+    tapCharge.currency === 'KWD' &&
+    String(tapCharge.metadata?.commande_id) === String(commande.id) &&
+    enCentimes(tapCharge.amount) === enCentimes(paiement.montant) &&
+    enCentimes(paiement.montant) === enCentimes(commande.total_prix);
+
+const STATUTS_TAP_ECHEC = ['FAILED', 'DECLINED', 'CANCELLED', 'ABANDONED', 'RESTRICTED', 'VOID', 'TIMEDOUT'];
+
+// appliquer le résultat d'une charge Tap (utilisé par verifier ET webhook)
+// retourne le statut final du paiement
+async function appliquerResultatCharge(tapCharge, paiement, commande) {
+
+    // déjà traité (reussi / echoue / annule) -> on ne refait rien
+    if (paiement.statut !== 'en_attente') {
+        if (tapCharge.status === 'CAPTURED' && paiement.statut === 'annule') {
+            // le client a payé un ancien lien -> argent encaissé, à rembourser
+            console.error(`[PAIEMENT] charge ${tapCharge.id} capturée sur un paiement annulé (commande ${commande.id}) -> remboursement manuel`);
+        }
+        return paiement.statut;
+    }
+
+    if (tapCharge.status === 'CAPTURED') {
+        // montant / devise / commande incohérents -> on NE valide PAS la commande
+        if (!chargeCorrespond(tapCharge, paiement, commande)) {
+            await Paiement.updateStatus(paiement.id, 'echoue', {
+                message_erreur: `Charge capturée incohérente (${tapCharge.amount} ${tapCharge.currency}, attendu ${commande.total_prix} KWD) - remboursement manuel requis`
+            });
+            console.error(`[PAIEMENT] incohérence charge ${tapCharge.id} / commande ${commande.id}`);
+            return 'echoue';
+        }
+
+        // "prendre" le paiement : si un autre appel l'a déjà traité, on s'arrête
+        const pris = await Paiement.changerStatutSiEnAttente(paiement.id, 'reussi', tapCharge.reference?.payment);
+        if (!pris) {
+            const actuel = await Paiement.findById(paiement.id);
+            return actuel.statut;
+        }
+
+        // commande -> payee seulement si encore en_attente
+        const commandePayee = await Commande.marquerPayee(commande.id);
+        if (!commandePayee) {
+            await Paiement.updateStatus(paiement.id, 'echoue', {
+                message_erreur: 'Commande plus en attente au moment du paiement - remboursement manuel requis'
+            });
+            console.error(`[PAIEMENT] commande ${commande.id} plus en attente, charge ${tapCharge.id} à rembourser`);
+            return 'echoue';
+        }
+
+        await Panier.clearPanier(commande.user_id);
+        return 'reussi';
+    }
+
+    if (STATUTS_TAP_ECHEC.includes(tapCharge.status)) {
+        await Paiement.changerStatutSiEnAttente(paiement.id, 'echoue', tapCharge.reference?.payment);
+        return 'echoue';
+    }
+
+    return 'en_attente';   // INITIATED etc. : on attend
+}
+
 
 //initier un paiement 
 exports.initierPaiement = async (req,res)=>{
@@ -23,14 +88,35 @@ exports.initierPaiement = async (req,res)=>{
             });
         }
 
+        // on ne paie qu'une commande encore en attente (pas annulée, pas déjà payée)
+        if(commande.status !== 'en_attente' || commande.est_annulee){
+            return res.status(400).json({
+                success : false,
+                message : 'cette commande ne peut plus être payée'
+            });
+        }
+
+        // le panier a changé depuis la validation de la commande ?
+        const totaux = await Panier.getTotal(userId);
+        if (enCentimes(totaux.total) !== enCentimes(commande.sous_total)) {
+            return res.status(409).json({
+                success : false,
+                code : 'PANIER_MODIFIE',
+                message : 'votre panier a changé, veuillez revalider la commande'
+            });
+        }
+
         // verifier que la commande n'est pas déja payée
         const alreadyPaid = await Paiement.isCommandePaid(commande_id);//,userId);
         if(alreadyPaid){
-            return res.status(404).json({
+            return res.status(400).json({
                 success : false,
                 message : 'cette commande a déja été payée'
             });
         }
+
+        // un seul lien de paiement valable à la fois : on annule les précédents
+        await Paiement.annulerPaiementsEnAttente(commande_id);
 
         // chercher les info d'utilisateur
         const user = await User.findById(userId);
@@ -96,8 +182,7 @@ exports.verifierPaiement = async(req,res) =>{
         const userId = req.userId;
         const {tap_id} = req.params;
 
-        // chercher les détailes de la charge depuis tap
-        const tapCharge = await tapService.retrieveCharge(tap_id);
+
 
         // chercher le paiement depuis notre base 
         const paiement = await Paiement.findByTransactionId(tap_id);
@@ -117,28 +202,11 @@ exports.verifierPaiement = async(req,res) =>{
             });
         }
 
-        // mapper le statut tap vers notre status
-        let nouveauStatut = 'en_attente';
-        if(tapCharge.status === 'CAPTURED'){
-            nouveauStatut = 'reussi';
-            // mettre à jour le statut de la commande 
-            await Commande.updateStatus(paiement.commande_id ,'payee')
-            
-            //vider le panier après paiement réussi
-            await Panier.clearPanier(userId);
+        // seulement maintenant on interroge Tap
+        const tapCharge = await tapService.retrieveCharge(tap_id);
 
-        }else if(tapCharge.status === 'FAILED'){
-            nouveauStatut ='echoue';
-        }
+        const nouveauStatut = await appliquerResultatCharge(tapCharge, paiement, commande);
 
-        // mettre à jour le statut du paiement 
-        await Paiement.updateStatus(
-                            paiement.id ,
-                            nouveauStatut , 
-                            {
-                                reference_externe : tapCharge.reference?.payment
-                            }
-                        );
         res.status(200).json({
             success : true,
             data : {
@@ -176,38 +244,48 @@ exports.webhookTap = async (req, res) => {
 
         // Traiter l'événement
         if (payload.object === 'charge') {
-        const chargeId = payload.id;
-        const status = payload.status;
+            const chargeId = payload.id;
+            // const status = payload.status;
 
-        // chercher le paiement
-        const paiement = await Paiement.findByTransactionId(chargeId);
-        if (!paiement) {
-            console.log('Paiement non trouvé pour charge:', chargeId);
-            return res.status(200).json({ success: true });
-        }
+            // chercher le paiement
+            const paiement = await Paiement.findByTransactionId(chargeId);
+            if (!paiement) {
+                console.log('Paiement non trouvé pour charge:', chargeId);
+                return res.status(200).json({ success: true });
+            }
 
-        // Mapper le statut
-        let nouveauStatut = 'en_attente';
-        if (status === 'CAPTURED') {
-            nouveauStatut = 'reussi';
-            // Mettre à jour le statut de la commande
-            await Commande.updateStatus(paiement.commande_id, 'payee');
+            // Mapper le statut
+            // let nouveauStatut = 'en_attente';
+            // if (status === 'CAPTURED') {
+            //     nouveauStatut = 'reussi';
+            //     // Mettre à jour le statut de la commande
+            //     await Commande.updateStatus(paiement.commande_id, 'payee');
+
+            // source de vrité = l'API Tap , pas le corps du webHook
+            const tapCharge = await tapService.retrieveCharge(chargeId);
 
             // cherche userId depuis la commande
             const userId = await Commande.getUserIdByCommandeId(paiement.commande_id);
-            if(userId){
-                await Panier.clearPanier(userId);
+            const commande = await Commande.findById(paiement.commande_id, userId);
+            if (!commande) {
+                return res.status(200).json({ success: true });
             }
-        } else if (status === 'FAILED') {
-            nouveauStatut = 'echoue';
-        }
+            
+            let nouveauStatut = await appliquerResultatCharge(tapCharge, paiement, commande);
+            console.log(`Webhook Tap: paiement ${paiement.id} statut mis à jour: ${nouveauStatut}`);
+            // if(userId){
+            //     await Panier.clearPanier(userId);
+            // }
+            // } else if (status === 'FAILED') {
+            //     nouveauStatut = 'echoue';
+            // }
 
-        // Mettre à jour le paiement
-        await Paiement.updateStatus(paiement.id, nouveauStatut, {
-            reference_externe: payload.reference?.payment
-        });
+            // Mettre à jour le paiement
+            // await Paiement.updateStatus(paiement.id, nouveauStatut, {
+            //     reference_externe: payload.reference?.payment
+            // });
 
-        console.log(`Paiement ${paiement.id} mis à jour: ${nouveauStatut}`);
+            console.log(`Paiement ${paiement.id} mis à jour: ${nouveauStatut}`);
         }
 
         res.status(200).json({ success: true });

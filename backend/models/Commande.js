@@ -190,6 +190,18 @@ class Commande{
         return result.affectedRows > 0;
     }
 
+    // passer une commande en 'payee' UNIQUEMENT si elle est encore en attente
+    // (empeche annulee -> payee ou acceptee -> payee )
+    static async marquerPayee(commandeId){
+        const query = `
+            UPDATE commandes
+            SET status = 'payee' , updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND status = 'en_attente'
+        `;
+        const [result] = await db.execute(query , [commandeId]);
+        return result.affectedRows > 0;
+    }
+
     // statistiques des commandes d'un utilisateur
     static async getUserStats(userId){
         const query = `
