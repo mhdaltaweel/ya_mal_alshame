@@ -16,6 +16,8 @@ const commandeRoutes = require('./routes/commandeRoutes');
 const paiementRoutes = require('./routes/paiementRoutes');
 // test admin route
 const adminRoutes = require('./routes/adminRoutes');
+// limitation du nomvre de requetes 
+const { apiLimiter } = require('./middleware/rateLimiter');
 
 // ============================================
 // CONFIGURATION DES MIDDLEWARES
@@ -33,6 +35,9 @@ app.use(express.json());
 
 // Middleware pour parser les données URL-encodées (formulaires HTML)
 app.use(express.urlencoded({ extended: true }));
+
+// filet golbal : limite le nombre de requetes par IP sur tout l'API
+app.use('/api',apiLimiter);
 
 // ============================================
 // DÉFINITION DES ROUTES

@@ -39,8 +39,8 @@ const Register = ()=>{
             return;
         }
 
-        if(formData.password < 6){
-            setError('le mot de pass doit contenir au moins 6 caracteres');
+        if(formData.password.length < 8){
+            setError('le mot de pass doit contenir au moins 8 caracteres');
             return;
         }
 
@@ -135,7 +135,7 @@ const Register = ()=>{
             value={formData.password}
             onChange={handleChange}
             required
-            placeholder="Minimum 6 caractères"
+            placeholder="Minimum 8 caractères"
             />
         </div>
 

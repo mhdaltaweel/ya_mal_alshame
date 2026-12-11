@@ -13,6 +13,7 @@ npm install                  # Install dependencies
 npm install pdfkit exceljs
 npm install @microsoft/fetch-event-source
 npm run dev                 # Start development server with nodemon (port 5000)
+npm install express-rate-limit  # middleware pour limiter le nombre de requêtes
 npm start                   # Start production server
 ```
 

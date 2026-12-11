@@ -52,7 +52,11 @@ export const AuthProvider = ({children}) =>{
                     setUser(userData.user);
                 } catch (error) {
                     console.error('error lors de la verifie authentification ' , error);
-                    localStorage.removeItem('token');
+                    
+                    // token refusé ou compte supprimé seulement , pas un 429 ou une panne
+                    if([401,404].includes(error.response?.status)){
+                        localStorage.removeItem('token');
+                    }
                 }
             }
             setLoading(false);
@@ -72,7 +76,7 @@ export const AuthProvider = ({children}) =>{
         } catch (error) {
             return{
                 success : false,
-                message: 'Erreur lors de l\'inscription'
+                message: error.response?.data?.message || 'Erreur lors de l\'inscription'
             };
         }
     };
@@ -90,7 +94,7 @@ export const AuthProvider = ({children}) =>{
         } catch (error) {
             return{
                 success :false,
-                message : 'error lors la connexion'
+                message : error.response?.data?.message || 'error lors la connexion'
             };
         }
     };

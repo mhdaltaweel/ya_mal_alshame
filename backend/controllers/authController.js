@@ -175,6 +175,14 @@ const transporter = nodemailer.createTransport({
 
 exports.forgotPassword = async (req , res) =>{
     try {
+
+        const errors = validationResult(req);
+        if(!errors.isEmpty()){
+            return res.status(400).json({
+                success : false,
+                message : errors.array()[0].msg
+            });
+        }
         
         const{email} = req.body;
         // verifier si l'utilsateur par email existe
@@ -235,6 +243,13 @@ exports.resetPassword = async (req, res) =>{
     
 
     try {
+        const errors = validationResult(req);
+        if(!errors.isEmpty()){
+            return res.status(400).json({
+                success : false,
+                message : errors.array()[0].msg
+            });
+        }
         const {token , newPassword} = req.body;
 
         const user = await User.findByResetToken(token);

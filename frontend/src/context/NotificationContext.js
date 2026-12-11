@@ -81,6 +81,18 @@ export const NotificationProvider = ({ children}) =>{
             },
             signal : controller.signal,
             openWhenHidden: true,
+            async onopen(reponse) {
+                // connexion acceptée : rien à faire
+                if(reponse.ok) return;
+
+                // token refusé : on arrête définitivement
+                if([401,403].includes(reponse.status)){
+                    controller.abort();
+                }
+
+                // autre erreur : on passe dans onerror
+                throw new Error('notifications refusées');
+            },
             onmessage(event) {
                 if(event.event === 'nouvelle_commande'){
                     try {
@@ -90,7 +102,10 @@ export const NotificationProvider = ({ children}) =>{
                     }
                 }
             },
-            onerror() { }
+            onerror() {
+                // réessayer dans 30 secondes
+                return 30000;
+            }
         });
 
         return () =>{

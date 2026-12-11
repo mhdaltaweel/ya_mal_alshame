@@ -45,8 +45,8 @@ const ResetPassword  =  () =>{
             return false;
         }
 
-        if(formData.password.length < 6 ){
-            setError('Le mot de passe doit contenir au moins 6 caractères');
+        if(formData.password.length < 8 ){
+            setError('Le mot de passe doit contenir au moins 8 caractères');
             return false;
         }
 
@@ -62,12 +62,13 @@ const ResetPassword  =  () =>{
 
         // reset 
         setError('');
-        setLoading(true);
+        
 
         //valide le formulaire 
         if(!validateForm()){
             return;
         }
+        setLoading(true);
 
         try {
             // appel api
@@ -141,7 +142,7 @@ const ResetPassword  =  () =>{
                                 value={formData.password}
                                 onChange={handleChange}
                                 required
-                                placeholder="Au moins 6 caractères"
+                                placeholder="Au moins 8 caractères"
                                 disabled={loading}
                             />
                         </div>
@@ -154,7 +155,7 @@ const ResetPassword  =  () =>{
                                 value={formData.confirmPassword}
                                 onChange={handleChange}
                                 required
-                                placeholder="Au moins 6 caractères"
+                                placeholder="Au moins 8 caractères"
                                 disabled={loading}
                             />
                         </div>

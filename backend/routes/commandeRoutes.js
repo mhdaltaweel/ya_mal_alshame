@@ -3,6 +3,7 @@ const router = express.Router();
 const commandeController = require('../controllers/commandeController');
 const authMiddleware = require('../middleware/auth');
 const { body } = require('express-validator');
+const {commandeLimiter} = require('../middleware/rateLimiter');
 
 // geren toutes les routes nécessitent une authentification
 router.use(authMiddleware);
@@ -19,7 +20,7 @@ const createCommandeValidation =[
         .withMessage('adresse de livraison est requise pour une livraison')
 ];
 
-router.post('/create',createCommandeValidation , commandeController.createCommande);
+router.post('/create',commandeLimiter,createCommandeValidation , commandeController.createCommande);
 router.post('/calculate-frais',commandeController.calculateFrais);
 router.get('/',commandeController.getMesCommande);
 router.get('/:id' , commandeController.getMesCommandeDetails);
