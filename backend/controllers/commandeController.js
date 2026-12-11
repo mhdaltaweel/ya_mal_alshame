@@ -44,9 +44,11 @@ exports.createCommande = async (req,res) =>{
             });
         }
 
-        // calcule les totaux
-        const totaux = await Panier.getTotal(userId);
-        const sous_total = parseFloat(totaux.total);
+        // calcule le total avec les MEMES articles que ceux mis dans la commande
+        // (ne pas relire le panier ici : il a pu changer entre les 2 lectures)
+        const sous_total = panierItems.reduce(
+            (total, item) => total + Math.round(Number(item.prix_total) * 100), 0
+        ) / 100;
 
         // calcule les fais de livraison
         let frais_livraison = 0;
