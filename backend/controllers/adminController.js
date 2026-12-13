@@ -1,4 +1,5 @@
 const Commande = require('../models/Commande');
+const User = require('../models/User');
 
 // Endpoint de test pour vérifier l'accès admin
 exports.testAdminAccess = async (req, res) => {
@@ -190,9 +191,19 @@ exports.sseStream = (req, res) => {
     const clientKey = `${req.userId}_${Date.now()}`;
     sseClients.set(clientKey, res);
 
-    const heartbeat = setInterval(() => {
-        try { res.write(': heartbeat\n\n'); }
-        catch { clearInterval(heartbeat); }
+    const heartbeat = setInterval(async () => {
+        try {
+            // toujours admin ? token toujours valable ?
+            const user = await User.findAuthById(req.userId);
+            if(!user || ![2,3].includes(user.role_id) || user.token_version !== req.tokenVersion){
+                clearInterval(heartbeat);
+                sseClients.delete(clientKey);
+                return res.end();   // on ferme la connexion
+            }
+            res.write(': heartbeat\n\n');
+        } catch (error) {
+            console.error('Erreur heartbeat SSE :', error);
+        }
     }, 25000);
 
     req.on('close', () => {

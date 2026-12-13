@@ -38,6 +38,13 @@ class User {
         return rows[0];
     }
 
+    // infos relues à chaque requete par le middleware auth
+    static async findAuthById(id){
+        const query = `SELECT id, role_id, token_version from users where id = ?`;
+        const [rows] = await db.execute(query,[id]);
+        return rows[0];
+    }
+
     // Vérifie si le mot de passe est correct
     static async comparePassword(plainPassword, hashedPassword){
         return await bcrypt.compare(plainPassword, hashedPassword);
@@ -82,7 +89,8 @@ class User {
         const hashedPassword = await bcrypt.hash(newPassword,10);
         const query = `
             UPDATE users
-            SET password = ? , reset_password_token = NULL , reset_password_expires = NULL
+            SET password = ? , reset_password_token = NULL , reset_password_expires = NULL,
+            token_version = token_version + 1
             WHERE id = ?
         `;
         const [result] = await db.execute(query , [ hashedPassword , userId ]);
