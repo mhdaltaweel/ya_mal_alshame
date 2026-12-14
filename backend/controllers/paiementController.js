@@ -48,7 +48,7 @@ async function appliquerResultatCharge(tapCharge, paiement, commande) {
         }
 
         // commande -> payee seulement si encore en_attente
-        const commandePayee = await Commande.marquerPayee(commande.id);
+        const commandePayee = await Commande.marquerPayee(commande.id,paiement.montant);
         if (!commandePayee) {
             await Paiement.updateStatus(paiement.id, 'echoue', {
                 message_erreur: 'Commande plus en attente au moment du paiement - remboursement manuel requis'

@@ -191,14 +191,16 @@ class Commande{
     }
 
     // passer une commande en 'payee' UNIQUEMENT si elle est encore en attente
+    // ET si son total est toujours égal au montant payé
     // (empeche annulee -> payee ou acceptee -> payee )
-    static async marquerPayee(commandeId){
+    static async marquerPayee(commandeId,montantPaye){
         const query = `
             UPDATE commandes
             SET status = 'payee' , updated_at = CURRENT_TIMESTAMP
             WHERE id = ? AND status = 'en_attente'
+                AND total_prix = CAST(? AS DECIMAL(10,2))
         `;
-        const [result] = await db.execute(query , [commandeId]);
+        const [result] = await db.execute(query , [commandeId,montantPaye]);
         return result.affectedRows > 0;
     }
 
@@ -482,8 +484,8 @@ class Commande{
         try {
             await connection.beginTransaction();
 
-            // mettre à jour la commande
-            await connection.execute(
+            // mettre à jour la commande SEULEMENT si elle est encore en attente
+            const [result] = await connection.execute(
                 `UPDATE commandes SET
                     adresse_livraison = ?,
                     sous_total = ?,
@@ -493,7 +495,7 @@ class Commande{
                     type_commande = ?,
                     instructions_speciales = ?,
                     updated_at = CURRENT_TIMESTAMP
-                WHERE id = ?`,
+                WHERE id = ? AND status = 'en_attente'`,
                 [
                     adresse_livraison || null,
                     sous_total, frais_livraison, montants_reduction,
@@ -502,6 +504,12 @@ class Commande{
                     commandeId
                 ]
             );
+
+            // payée ou annulée entre-temps -> on ne touche à rien
+            if (result.affectedRows === 0) {
+                await connection.rollback();
+                return false;
+            }
 
             // supprimer les anciens details
             await connection.execute(
@@ -527,7 +535,7 @@ class Commande{
             }
 
             await connection.commit();
-            return commandeId;
+            return true;
         } catch (error) {
             await connection.rollback();
             throw error;

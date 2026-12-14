@@ -91,7 +91,16 @@ exports.createCommande = async (req,res) =>{
             // ........................<>............................ //
 
             // mettre à jour la commande existante avec les nouveaux articles
-            await Commande.updateFromPanier(existingCommande.id, commandeData);
+            const misAJour = await Commande.updateFromPanier(existingCommande.id, commandeData);
+
+            // la commande vient d'etre payée ou annulée (paiement validé au meme moment)
+            if (!misAJour) {
+                return res.status(409).json({
+                    success : false,
+                    code : 'COMMANDE_NON_MODIFIABLE',
+                    message : 'votre commande vient d\'être payée ou annulée, actualisez la page'
+                });
+            }
             commande_id = existingCommande.id;
             numero_commande = existingCommande.numero_commande;
         } else {
