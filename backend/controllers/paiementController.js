@@ -3,6 +3,7 @@ const Paiement = require('../models/Paiement');
 const User = require('../models/User');
 const tapService = require('../services/tapService');
 const Panier = require('../models/Panier');
+const { TAP_ACTIF } = require('../config/paiement');
 
 // comparer des montants sans erreur d'arrondi (DECIMAL(10,2) en base)
 const enCentimes = (montant) => Math.round(Number(montant) * 100);
@@ -72,8 +73,16 @@ async function appliquerResultatCharge(tapCharge, paiement, commande) {
 
 //initier un paiement 
 exports.initierPaiement = async (req,res)=>{
+    // Tap désactivé : aucune nouvelle charge ne doit être créée
+    if (!TAP_ACTIF) {
+        return res.status(503).json({
+            success : false,
+            message : 'Paiement par carte (Tap) indisponible'
+        });
+    }
+
     try {
-        
+
         const userId = req.userId; // Du middleware auth
         // Sans destructuration (équivalent) const commande_id = req.body.commande_id;
         const { commande_id } = req.body; 

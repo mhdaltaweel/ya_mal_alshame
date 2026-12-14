@@ -5,6 +5,7 @@ import paiementService from '../services/paiementService';
 import './Paiement.css';
 import { useEffect, useState } from 'react';
 import formatPrix from '../utils/formatPrix';
+import { TAP_ACTIF } from '../utils/paiementConfig';
 
 
 
@@ -161,6 +162,14 @@ const Paiement = () =>{
             <div className="payment-methods">
                 <h2>Choisissez votre mode de paiement</h2>
 
+                {!TAP_ACTIF && (
+                <div className="payment-info">
+                <p>💡 Le paiement en ligne sera bientôt disponible.</p>
+                </div>
+                )}
+
+                {TAP_ACTIF && (
+                <>
                 <button
                 className="payment-method-btn tap-btn"
                 onClick={handlePayWithTap}
@@ -187,6 +196,8 @@ const Paiement = () =>{
                     <li>✓ Confirmation immédiate par email</li>
                 </ul>
                 </div>
+                </>
+                )}
 
                 {error && <div className="error-message">{error}</div>}
             </div>
