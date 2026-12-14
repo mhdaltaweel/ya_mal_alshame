@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { usePanier } from '../context/PanierContext';
 import './ProduitCard.css';
+import formatPrix from '../utils/formatPrix';
 
 const ProduitCard = ({ produit }) => {
 const navigate = useNavigate();
@@ -68,11 +69,11 @@ return (
         <div className="produit-prix-container">
             {promoActive ? (
                 <>
-                    <span className="produit-prix-ancien">KD {parseFloat(produit.prix).toFixed(3)}</span>
-                    <span className="produit-prix produit-prix-promo">KD {parseFloat(produit.prix_promo).toFixed(3)}</span>
+                    <span className="produit-prix-ancien">{formatPrix(produit.prix)}</span>
+                    <span className="produit-prix produit-prix-promo">{formatPrix(produit.prix_promo)}</span>
                 </>
             ) : (
-                <span className="produit-prix">KD {parseFloat(produit.prix).toFixed(3)}</span>
+                <span className="produit-prix">{formatPrix(produit.prix)}</span>
             )}
         </div>
         <button 

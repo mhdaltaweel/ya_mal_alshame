@@ -101,7 +101,7 @@ const CreateProduit = () => {
 
                 <div className="form-row">
                     <div className="form-group">
-                        <label>Prix (KD) *</label>
+                        <label>Prix (€) *</label>
                         <input 
                             type="number"
                             name="prix"

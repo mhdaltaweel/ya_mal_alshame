@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import adminService from '../../services/adminService';
 import './GestionClients.css';
+import formatPrix from '../../utils/formatPrix';
 
 const GestionClients = () => {
     const [clients, setClients] = useState([]);
@@ -107,7 +108,7 @@ const GestionClients = () => {
                                         <td>{client.telephone}</td>
                                         <td>{client.nb_commandes}</td>
                                         <td className="amount">
-                                            {parseFloat(client.total_depense || 0).toFixed(3)} KD
+                                            {formatPrix(client.total_depense || 0)}
                                         </td>
                                         <td>
                                             {client.derniere_commande

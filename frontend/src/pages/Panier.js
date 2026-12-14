@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { usePanier } from '../context/PanierContext';
 import PanierItem from '../components/PanierItem';
 import './Panier.css';
+import formatPrix from '../utils/formatPrix';
 
 const Panier = () => {
   const { isAuthenticated } = useAuth();
@@ -110,7 +111,7 @@ const Panier = () => {
               <div className="summary-row summary-total">
                 <span>Total</span>
                 <span className="total-amount">
-                  KD {parseFloat(panier.totaux.total).toFixed(3)}
+                  {formatPrix(panier.totaux.total)}
                 </span>
               </div>
             </div>

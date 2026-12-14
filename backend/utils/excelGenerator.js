@@ -50,8 +50,8 @@ const generateRapportExcel = async (rapportData) => {
 
     const kpis = [
         ['Total Commandes', nombre_commandes || 0],
-        ['Chiffre d\'Affaires (KD)', parseFloat(total_ventes || 0).toFixed(3)],
-        ['Panier Moyen (KD)', parseFloat(panier_moyen || 0).toFixed(3)],
+        ['Chiffre d\'Affaires (€)', parseFloat(total_ventes || 0).toFixed(2)],
+        ['Panier Moyen (€)', parseFloat(panier_moyen || 0).toFixed(2)],
         ['Commandes Annulées', commandes_annulees || 0],
     ];
 
@@ -74,7 +74,7 @@ const generateRapportExcel = async (rapportData) => {
         
 
         const typeHeader = wsResume.getRow(startRow + 1);
-        ['Type', 'Nb Commandes', 'Montant (KD)'].forEach((h, i) => {
+        ['Type', 'Nb Commandes', 'Montant (€)'].forEach((h, i) => {
             const cell = typeHeader.getCell(i + 1);
             cell.value = h;
             Object.assign(cell, headerStyle);
@@ -86,7 +86,7 @@ const generateRapportExcel = async (rapportData) => {
             row.getCell(1).value = typeLabels[t.type_commande] || t.type_commande;
             row.getCell(2).value = t.nombre;
             row.getCell(2).alignment = { horizontal: 'left' };
-            row.getCell(3).value = parseFloat(t.montant || 0).toFixed(3);
+            row.getCell(3).value = parseFloat(t.montant || 0).toFixed(2);
         });
     }
 
@@ -97,7 +97,7 @@ const generateRapportExcel = async (rapportData) => {
             { header: 'Rang', key: 'rang', width: 8 },
             { header: 'Produit', key: 'produit', width: 35 },
             { header: 'Quantité Vendue', key: 'quantite', width: 18 },
-            { header: 'Revenu (KD)', key: 'revenu', width: 15 }
+            { header: 'Revenu (€)', key: 'revenu', width: 15 }
         ];
 
         // Style en-tête
@@ -110,7 +110,7 @@ const generateRapportExcel = async (rapportData) => {
                 rang: i + 1,
                 produit: p.nom_produit,
                 quantite: p.quantite_vendue,
-                revenu: parseFloat(p.revenu || 0).toFixed(3)
+                revenu: parseFloat(p.revenu || 0).toFixed(2)
             });
         });
 
@@ -130,7 +130,7 @@ const generateRapportExcel = async (rapportData) => {
         wsJours.columns = [
             { header: 'Date', key: 'date', width: 15 },
             { header: 'Nb Commandes', key: 'nombre', width: 18 },
-            { header: 'Montant (KD)', key: 'montant', width: 15 }
+            { header: 'Montant (€)', key: 'montant', width: 15 }
         ];
 
         wsJours.getRow(1).eachCell(cell => {
@@ -141,7 +141,7 @@ const generateRapportExcel = async (rapportData) => {
             wsJours.addRow({
                 date: new Date(j.date).toLocaleDateString('fr-FR'),
                 nombre: j.nombre,
-                montant: parseFloat(j.montant || 0).toFixed(3)
+                montant: parseFloat(j.montant || 0).toFixed(2)
             });
         });
     }
@@ -153,7 +153,7 @@ const generateRapportExcel = async (rapportData) => {
             { header: 'N° Commande', key: 'numero', width: 22 },
             { header: 'Date', key: 'date', width: 20 },
             { header: 'Client', key: 'client', width: 25 },
-            { header: 'Total (KD)', key: 'total', width: 12 },
+            { header: 'Total (€)', key: 'total', width: 12 },
             { header: 'Statut', key: 'status', width: 14 },
             { header: 'Type', key: 'type', width: 14 }
         ];
@@ -167,7 +167,7 @@ const generateRapportExcel = async (rapportData) => {
                 numero: c.numero_commande,
                 date: new Date(c.date_commande).toLocaleString('fr-FR'),
                 client: `${c.client_nom} ${c.client_prenom}`,
-                total: parseFloat(c.total_prix).toFixed(3),
+                total: parseFloat(c.total_prix).toFixed(2),
                 status: c.status,
                 type: c.type_commande
             });

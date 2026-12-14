@@ -4,6 +4,7 @@ import  { usePanier } from '../context/PanierContext'
 import { useNavigate } from 'react-router-dom';
 import CommandeService from '../services/commandeService';
 import './Checkout.css';
+import formatPrix from '../utils/formatPrix';
 
 
 const Checkout = () =>{
@@ -146,13 +147,13 @@ const Checkout = () =>{
                                     />
                                     {frais.livraison_gratuite ? (
                                         <p className='delivery-notice success'>
-                                            livraison gratuite pour les commandes de plus de 10 KD
+                                            livraison gratuite pour les commandes de plus de 10 €
                                         </p>
                                     ) : (
                                         <p className='delivery-notice'>
-                                            Frais de livraion : {frais.frais_livraison.toFixed(3)} KD
+                                            Frais de livraion : {formatPrix(frais.frais_livraison)}
                                             <br/>
-                                            <small>livraion gratuite à partir de 10 KD</small>
+                                            <small>livraion gratuite à partir de 10 €</small>
                                         </p>
                                     )}
                                 </div>
@@ -192,7 +193,7 @@ const Checkout = () =>{
                                     {item.nom_produit} {item.prix_unitaire} × {item.quantite} 
                                 </span>
                                 <span className='item-price'>
-                                    {parseFloat(item.prix_total).toFixed(3)} KD
+                                    {formatPrix(item.prix_total)}
                                 </span>
                             </div>
                         ))}
@@ -201,7 +202,7 @@ const Checkout = () =>{
                     <div className='summary-total'>
                         <div className='summary-row'>
                             <span>sous total </span>
-                            <span>KD {parseFloat(panier.totaux.total).toFixed(3)}</span>
+                            <span>{formatPrix(panier.totaux.total)}</span>
                             
                         </div>
                         {formData.type_commande === 'livraison' && (
@@ -211,7 +212,7 @@ const Checkout = () =>{
                                     {frais.livraison_gratuite ? (
                                         <span className='free'>Gratuit</span>
                                     ):(
-                                        `KD ${frais.frais_livraison.toFixed(3)}`
+                                        formatPrix(frais.frais_livraison)
                                     )}
                                 </span>
                             </div> 
@@ -220,7 +221,7 @@ const Checkout = () =>{
                         <div className="summary-row summary-total">
                             <span>Total</span>
                             <span className="total-amount">
-                                KD {frais.total_prix.toFixed(3)}
+                                {formatPrix(frais.total_prix)}
                             </span>
                         </div>
                     </div>

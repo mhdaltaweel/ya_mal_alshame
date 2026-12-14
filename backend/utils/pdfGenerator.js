@@ -53,8 +53,8 @@ const generateRapportPDF = (rapportData) => {
 
             const kpis = [
                 { label: 'Total Commandes', value: nombre_commandes || 0 },
-                { label: 'Chiffre d\'Affaires', value: `${parseFloat(total_ventes || 0).toFixed(3)} KD` },
-                { label: 'Panier Moyen', value: `${parseFloat(panier_moyen || 0).toFixed(3)} KD` },
+                { label: 'Chiffre d\'Affaires', value: `${parseFloat(total_ventes || 0).toFixed(2)} €` },
+                { label: 'Panier Moyen', value: `${parseFloat(panier_moyen || 0).toFixed(2)} €` },
                 { label: 'Commandes Annulées', value: commandes_annulees || 0 },
             ];
 
@@ -86,7 +86,7 @@ const generateRapportPDF = (rapportData) => {
                 };
                 repartition_type.forEach(t => {
                     doc.fontSize(11).font('Helvetica')
-                        .text(`• ${typeLabels[t.type_commande] || t.type_commande}: ${t.nombre} commandes — ${parseFloat(t.montant || 0).toFixed(3)} KD`);
+                        .text(`• ${typeLabels[t.type_commande] || t.type_commande}: ${t.nombre} commandes — ${parseFloat(t.montant || 0).toFixed(2)} €`);
                 });
                 doc.moveDown(1);
             }
@@ -103,7 +103,7 @@ const generateRapportPDF = (rapportData) => {
                 doc.fillColor('#fff').fontSize(10).font('Helvetica-Bold');
                 doc.text('Date', colDate + 5, yHeader + 5);
                 doc.text('Nb Commandes', colNb, yHeader + 5);
-                doc.text('Montant (KD)', colMontant, yHeader + 5);
+                doc.text('Montant (€)', colMontant, yHeader + 5);
                 doc.fillColor('#000');
                 doc.y = yHeader + 20;
 
@@ -114,7 +114,7 @@ const generateRapportPDF = (rapportData) => {
                     doc.fillColor('#333').fontSize(10).font('Helvetica');
                     doc.text(new Date(jour.date).toLocaleDateString('fr-FR'), colDate + 5, yRow + 4);
                     doc.text(String(jour.nombre), colNb, yRow + 4);
-                    doc.text(parseFloat(jour.montant || 0).toFixed(3), colMontant, yRow + 4);
+                    doc.text(parseFloat(jour.montant || 0).toFixed(2), colMontant, yRow + 4);
                     doc.fillColor('#000');
                     doc.y = yRow + 18;
                 });
@@ -132,7 +132,7 @@ const generateRapportPDF = (rapportData) => {
                 doc.fillColor('#fff').fontSize(10).font('Helvetica-Bold');
                 doc.text('Produit', colProduit + 5, yHeader2 + 5);
                 doc.text('Qté Vendue', colQte, yHeader2 + 5);
-                doc.text('Revenu (KD)', colRevenu, yHeader2 + 5);
+                doc.text('Revenu (€)', colRevenu, yHeader2 + 5);
                 doc.fillColor('#000');
                 doc.y = yHeader2 + 20;
 
@@ -143,7 +143,7 @@ const generateRapportPDF = (rapportData) => {
                     doc.fillColor('#333').fontSize(10).font('Helvetica');
                     doc.text(p.nom_produit, colProduit + 5, yRow + 4, { width: 260 });
                     doc.text(String(p.quantite_vendue), colQte, yRow + 4);
-                    doc.text(parseFloat(p.revenu || 0).toFixed(3), colRevenu, yRow + 4);
+                    doc.text(parseFloat(p.revenu || 0).toFixed(2), colRevenu, yRow + 4);
                     doc.fillColor('#000');
                     doc.y = yRow + 18;
                 });

@@ -2,6 +2,7 @@ import React , { useState , useEffect } from 'react';
 import adminService  from   "../../services/adminService";
 import { Link } from 'react-router-dom';
 import './GestionCommandes.css';
+import formatPrix from '../../utils/formatPrix';
 
 const GestionCommandes = () => {
 
@@ -135,7 +136,7 @@ const GestionCommandes = () => {
                                         <td>{commande.numero_commande}</td>
                                         <td>{commande.user_name} {commande.user_prenom}</td>
                                         <td>{new Date(commande.date_commande).toLocaleDateString()}</td>
-                                        <td>{commande.total_prix} KD</td>
+                                        <td>{formatPrix(commande.total_prix)}</td>
                                         <td>
                                             <span className={`status-badge ${getStatusBadgeClass(commande.status)}`}>
                                                 {getStatusLabel(commande.status)}

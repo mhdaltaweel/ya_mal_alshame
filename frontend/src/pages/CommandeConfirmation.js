@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import commandeService from '../services/commandeService';
 import './CommandeConfirmation.css';
+import formatPrix from '../utils/formatPrix';
 
 const CommandeConfirmation = () => {
   const { id } = useParams();
@@ -101,7 +102,7 @@ const CommandeConfirmation = () => {
                     <span className="item-quantity">× {item.quantite}</span>
                   </div>
                   <span className="item-price">
-                    KD {parseFloat(item.sous_total).toFixed(3)}
+                    {formatPrix(item.sous_total)}
                   </span>
                 </div>
               ))}
@@ -113,19 +114,19 @@ const CommandeConfirmation = () => {
             <div className="totals">
               <div className="total-row">
                 <span>Sous-total</span>
-                <span>KD {parseFloat(commande.sous_total).toFixed(3)}</span>
+                <span>{formatPrix(commande.sous_total)}</span>
               </div>
               {parseFloat(commande.frais_livraison) > 0 && (
                 <div className="total-row">
                   <span>Frais de livraison</span>
-                  <span>KD {parseFloat(commande.frais_livraison).toFixed(3)}</span>
+                  <span>{formatPrix(commande.frais_livraison)}</span>
                 </div>
               )}
               <div className="total-divider"></div>
               <div className="total-row total-final">
                 <span>Total</span>
                 <span className="total-amount">
-                  KD {parseFloat(commande.total_prix).toFixed(3)}
+                  {formatPrix(commande.total_prix)}
                 </span>
               </div>
             </div>

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import adminService from '../../services/adminService';
 import { Link } from 'react-router-dom';
 import './CommandeDetailsAdmin.css';
+import formatPrix from '../../utils/formatPrix';
 
 const CommandeDetailsAdmin = () => {
     const { id } = useParams();
@@ -148,8 +149,8 @@ const CommandeDetailsAdmin = () => {
                             <tr key={item.id}>
                                 <td>{item.nom_produit}</td>
                                 <td>{item.quantite}</td>
-                                <td>{item.prix_unitaire} KD</td>
-                                <td>{item.sous_total} KD</td>
+                                <td>{formatPrix(item.prix_unitaire)}</td>
+                                <td>{formatPrix(item.sous_total)}</td>
                             </tr>
                         ))}
                     </tbody>
@@ -160,21 +161,21 @@ const CommandeDetailsAdmin = () => {
             <div className="totaux">
                 <div className="total-line">
                     <span>Sous-total:</span>
-                    <span>{commande.sous_total} KD</span>
+                    <span>{formatPrix(commande.sous_total)}</span>
                 </div>
                 <div className="total-line">
                     <span>Frais de livraison:</span>
-                    <span>{commande.frais_livraison} KD</span>
+                    <span>{formatPrix(commande.frais_livraison)}</span>
                 </div>
                 {commande.montants_reduction > 0 && (
                     <div className="total-line">
                         <span>Réduction:</span>
-                        <span>-{commande.montants_reduction} KD</span>
+                        <span>-{formatPrix(commande.montants_reduction)}</span>
                     </div>
                 )}
                 <div className="total-line total-final">
                     <span>Total:</span>
-                    <span>{commande.total_prix} KD</span>
+                    <span>{formatPrix(commande.total_prix)}</span>
                 </div>
             </div>
 

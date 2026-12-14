@@ -3,6 +3,7 @@ import { useSearchParams , useNavigate} from 'react-router-dom';
 import paiementService from '../services/paiementService';
 import { usePanier } from '../context/PanierContext';
 import './PaymentSuccess.css';
+import formatPrix from '../utils/formatPrix';
 
 const PaymentSuccess = () =>{
     // (pas setSearchParams)
@@ -147,7 +148,7 @@ const PaymentSuccess = () =>{
                     <div className='result-icon success-icon'>✓</div>
                     <h1>Paiement reussi</h1>
                     <p className='success-message'>
-                        votre paiement de <strong>KDS {parseFloat(paiementStatus.montant).toFixed(3)}</strong> a été effectuer avec success
+                        votre paiement de <strong>{formatPrix(paiementStatus.montant)}</strong> a été effectuer avec success
                     </p>
                     <div className='payment-details'>
                         <div className='detail-row'>

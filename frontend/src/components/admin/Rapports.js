@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import adminService from '../../services/adminService';
 import './Rapports.css';
+import formatPrix from '../../utils/formatPrix';
 
 const Rapports = () => {
     const [mode, setMode] = useState('bilan'); // 'bilan' | 'date' | 'periode'
@@ -187,11 +188,11 @@ const Rapports = () => {
                         </div>
                         <div className="kpi-card highlight">
                             <p className="kpi-label">Chiffre d'Affaires</p>
-                            <p className="kpi-value">{parseFloat(rapport.total_ventes || 0).toFixed(3)} KD</p>
+                            <p className="kpi-value">{formatPrix(rapport.total_ventes || 0)}</p>
                         </div>
                         <div className="kpi-card">
                             <p className="kpi-label">Panier Moyen</p>
-                            <p className="kpi-value">{parseFloat(rapport.panier_moyen || 0).toFixed(3)} KD</p>
+                            <p className="kpi-value">{formatPrix(rapport.panier_moyen || 0)}</p>
                         </div>
                         <div className="kpi-card warning">
                             <p className="kpi-label">Annulées</p>
@@ -210,7 +211,7 @@ const Rapports = () => {
                                             {{ livraison: 'Livraison', a_emporter: 'À emporter', sur_place: 'Sur place' }[t.type_commande] || t.type_commande}
                                         </p>
                                         <p className="type-count">{t.nombre} commandes</p>
-                                        <p className="type-amount">{parseFloat(t.montant || 0).toFixed(3)} KD</p>
+                                        <p className="type-amount">{formatPrix(t.montant || 0)}</p>
                                     </div>
                                 ))}
                             </div>
@@ -226,7 +227,7 @@ const Rapports = () => {
                                     <tr>
                                         <th>Date</th>
                                         <th>Nb Commandes</th>
-                                        <th>Montant (KD)</th>
+                                        <th>Montant (€)</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -234,7 +235,7 @@ const Rapports = () => {
                                         <tr key={i}>
                                             <td>{new Date(jour.date).toLocaleDateString('fr-FR')}</td>
                                             <td>{jour.nombre}</td>
-                                            <td>{parseFloat(jour.montant || 0).toFixed(3)}</td>
+                                            <td>{parseFloat(jour.montant || 0).toFixed(2)}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -252,7 +253,7 @@ const Rapports = () => {
                                         <th>#</th>
                                         <th>Produit</th>
                                         <th>Qté Vendue</th>
-                                        <th>Revenu (KD)</th>
+                                        <th>Revenu (€)</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -261,7 +262,7 @@ const Rapports = () => {
                                             <td><strong>{i + 1}</strong></td>
                                             <td>{p.nom_produit}</td>
                                             <td>{p.quantite_vendue}</td>
-                                            <td>{parseFloat(p.revenu || 0).toFixed(3)}</td>
+                                            <td>{parseFloat(p.revenu || 0).toFixed(2)}</td>
                                         </tr>
                                     ))}
                                 </tbody>

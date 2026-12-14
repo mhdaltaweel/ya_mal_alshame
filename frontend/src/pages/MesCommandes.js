@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import commandeService from '../services/commandeService';
 import './MesCommandes.css';
+import formatPrix from '../utils/formatPrix';
 
 const MesCommandes = () => {
   const { isAuthenticated , loading: authLoading} = useAuth(); // authLoading c'est un renomage
@@ -120,7 +121,7 @@ const MesCommandes = () => {
               </div>
               <div className="stat-item">
                 <span className="stat-value">
-                  KD {parseFloat(stats.montant_total || 0).toFixed(3)}
+                  {formatPrix(stats.montant_total || 0)}
                 </span>
                 <span className="stat-label">Total dépensé {stats.total_commandes} </span>
               </div>
@@ -171,7 +172,7 @@ const MesCommandes = () => {
                     <div className="detail-item">
                       <span className="detail-label">Total :</span>
                       <span className="detail-value price">
-                        KD {parseFloat(commande.total_prix).toFixed(3)}
+                        {formatPrix(commande.total_prix)}
                       </span>
                     </div>
                   </div>

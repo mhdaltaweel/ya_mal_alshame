@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import adminService from '../../services/adminService';
 import './ClientDetails.css';
+import formatPrix from '../../utils/formatPrix';
 
 const ClientDetails = () => {
     const { id } = useParams();
@@ -78,11 +79,11 @@ const ClientDetails = () => {
                 </div>
                 <div className="stat-card highlight">
                     <p className="stat-label">Total Dépensé</p>
-                    <p className="stat-value">{parseFloat(client.total_depense || 0).toFixed(3)} KD</p>
+                    <p className="stat-value">{formatPrix(client.total_depense || 0)}</p>
                 </div>
                 <div className="stat-card">
                     <p className="stat-label">Panier Moyen</p>
-                    <p className="stat-value">{parseFloat(client.panier_moyen || 0).toFixed(3)} KD</p>
+                    <p className="stat-value">{formatPrix(client.panier_moyen || 0)}</p>
                 </div>
                 <div className="stat-card">
                     <p className="stat-label">Annulées</p>
@@ -144,7 +145,7 @@ const ClientDetails = () => {
                                         <td><strong>{p.nom_produit}</strong></td>
                                         <td className="center">{p.quantite_totale}</td>
                                         <td className="amount">
-                                            {parseFloat(p.total_depense || 0).toFixed(3)} KD
+                                            {formatPrix(p.total_depense || 0)}
                                         </td>
                                         <td className="center">{p.nb_commandes}</td>
                                         <td>
@@ -183,7 +184,7 @@ const ClientDetails = () => {
                                         <td>
                                             {{ livraison: 'Livraison', a_emporter: 'À emporter', sur_place: 'Sur place' }[cmd.type_commande] || cmd.type_commande}
                                         </td>
-                                        <td className="amount">{parseFloat(cmd.total_prix).toFixed(3)} KD</td>
+                                        <td className="amount">{formatPrix(cmd.total_prix)}</td>
                                         <td>
                                             <span className={`status-badge status-${cmd.status}`}>
                                                 {getStatusLabel(cmd.status)}

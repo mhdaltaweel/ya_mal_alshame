@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth }  from "../../context/AuthContext";
 import { Link } from "react-router-dom";
 import './AdminDashboard.css';
+import formatPrix from '../../utils/formatPrix';
 
 
 
@@ -78,7 +79,7 @@ const AdminDashboard = () =>{
             <div className="stats-grid">
                 <div className="stats-card">
                     <h3>Revenu Total</h3>
-                    <p className="stats-number">{parseFloat(stats?.revenu_total || 0).toFixed(2)} KD</p>
+                    <p className="stats-number">{formatPrix(stats?.revenu_total || 0)}</p>
                 </div>
             </div>
             

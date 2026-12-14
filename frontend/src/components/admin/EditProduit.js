@@ -168,7 +168,7 @@ const EditProduit = () => {
 
                 <div className="form-row">
                     <div className="form-group">
-                        <label>Prix (KD) *</label>
+                        <label>Prix (€) *</label>
                         <input 
                             type="number" name="prix" value={form.prix}
                             onChange={handleChange} step="0.01" min="0.01" required
@@ -207,7 +207,7 @@ const EditProduit = () => {
                 <div className="promo-form">
                     <div className="form-row">
                         <div className="form-group">
-                            <label>Prix Promo (KD)</label>
+                            <label>Prix Promo (€)</label>
                             <input 
                                 type="number" name="prix_promo" value={promo.prix_promo}
                                 onChange={handlePromoChange} step="0.01" min="0.01"

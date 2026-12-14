@@ -4,6 +4,7 @@ import commandeService from '../services/commandeService';
 import paiementService from '../services/paiementService';
 import './Paiement.css';
 import { useEffect, useState } from 'react';
+import formatPrix from '../utils/formatPrix';
 
 
 
@@ -138,19 +139,19 @@ const Paiement = () =>{
                 <div className="summary-section">
                 <div className="summary-row">
                     <span>Sous-total</span>
-                    <span>KWD {parseFloat(commande.commande.sous_total).toFixed(3)}</span>
+                    <span>{formatPrix(commande.commande.sous_total)}</span>
                 </div>
                 {parseFloat(commande.commande.frais_livraison) > 0 && (
                     <div className="summary-row">
                     <span>Frais de livraison</span>
-                    <span>KD {parseFloat(commande.commande.frais_livraison).toFixed(3)}</span>
+                    <span>{formatPrix(commande.commande.frais_livraison)}</span>
                     </div>
                 )}
                 <div className="summary-divider"></div>
                 <div className="summary-row summary-total">
                     <span>Total à payer</span>
                     <span className="total-amount">
-                    KWD {parseFloat(commande.commande.total_prix).toFixed(3)}
+                    {formatPrix(commande.commande.total_prix)}
                     </span>
                 </div>
                 </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {usePanier} from '../context/PanierContext';
 import './PanierItem.css';
+import formatPrix from '../utils/formatPrix';
 
 const PanierItem = ({item}) => {
     const {updateQuantite , removeFromPanier , loading} = usePanier();
@@ -44,7 +45,7 @@ return (
             <p className="panier-item-description">{item.description}</p>
         )}
         <p className="panier-item-prix-unitaire">
-            KD {parseFloat(item.prix_unitaire).toFixed(3)} / unité
+            {formatPrix(item.prix_unitaire)} / unité
         </p>
         </div>
 
@@ -70,7 +71,7 @@ return (
         <div className="panier-item-total">
             <span className="total-label">Total</span>
             <span className="total-value">
-                KD {parseFloat(item.prix_total).toFixed(3) }
+                {formatPrix(item.prix_total)}
             </span>
         </div>
 

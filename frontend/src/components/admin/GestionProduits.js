@@ -4,6 +4,7 @@ import React , { useEffect, useState } from 'react';
 import adminService from '../../services/adminService';
 import { Link } from 'react-router-dom';
 import './GestionProduits.css';
+import formatPrix from '../../utils/formatPrix';
 
 const GestionProduits = () =>{
 
@@ -166,8 +167,8 @@ const GestionProduits = () =>{
                                 <td>
                                     {isPromoActive(produit) ? (
                                         <div className='prix-promo'>
-                                            <span className='prix-barre'>{produit.prix} KD</span>
-                                            <span className='prix-promo-val'>{produit.prix_promo} KD</span>
+                                            <span className='prix-barre'>{formatPrix(produit.prix)}</span>
+                                            <span className='prix-promo-val'>{formatPrix(produit.prix_promo)}</span>
                                             {produit.pourcentage_reduction ? (
                                                 <span className='reduction-badge'>{produit.pourcentage_reduction}%</span>
                                             ) : (
@@ -175,7 +176,7 @@ const GestionProduits = () =>{
                                             )}
                                         </div>
                                     ):(
-                                        <span>{produit.prix} KD</span>
+                                        <span>{formatPrix(produit.prix)}</span>
                                     )}
                                 </td>
                                 <td>
