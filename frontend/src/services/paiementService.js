@@ -32,6 +32,26 @@ const paiementService = {
         return response.data;
     },
 
+    // PayPal : créer l'ordre et obtenir le lien vers PayPal
+    initierPaypal: async (commande_id) => {
+        const response = await axios.post(
+        `${API_URL}/paypal/initier`,
+        { commande_id },
+        getConfig()
+        );
+        return response.data;
+    },
+
+    // PayPal : capturer le paiement au retour (order_id = ?token=... dans l'URL de retour)
+    capturerPaypal: async (order_id) => {
+        const response = await axios.post(
+        `${API_URL}/paypal/capturer`,
+        { order_id },
+        getConfig()
+        );
+        return response.data;
+    },
+
     // Récupérer l'historique des paiements
     getMesPaiements: async () => {
         const response = await axios.get(

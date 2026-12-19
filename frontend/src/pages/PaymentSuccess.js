@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams , useNavigate} from 'react-router-dom';
 import paiementService from '../services/paiementService';
 import { usePanier } from '../context/PanierContext';
@@ -15,23 +15,42 @@ const PaymentSuccess = () =>{
     const [paiementStatus , setPaiementStatus] = useState(null);
     const [error , setError] = useState('');
 
+    // une seule vérification par page : en développement, React.StrictMode lance
+    // les effets 2 fois, ce qui enverrait 2 captures PayPal en même temps
+    const dejaVerifie = useRef(false);
+
     useEffect(() => {
+    if (dejaVerifie.current) return;
+    dejaVerifie.current = true;
 
     const verifierPaiement = async () => {
         try {
-            const tapId = searchParams.get('tap_id');
-            const savedTapId = localStorage.getItem('tap_charge_id');
-            const commandeId = localStorage.getItem('commande_paiement_id');
+            // retour PayPal : /paiement/paypal/retour?token=<id de l'ordre>&PayerID=...
+            const paypalOrderId = searchParams.get('token');
 
-            const chargeId = tapId || savedTapId;
+            let reponse;
+            let commandeId;
 
-            if (!chargeId || !commandeId) {
-                setError('Paiement non trouvée');
-                setLoading(false);
-                return;
+            if (paypalOrderId) {
+                // capturer le paiement (le backend vérifie tout avant de prendre l'argent)
+                reponse = await paiementService.capturerPaypal(paypalOrderId);
+                commandeId = reponse.data?.commande_id;
+            } else {
+                // retour Tap (désactivé pour le moment)
+                const tapId = searchParams.get('tap_id');
+                const savedTapId = localStorage.getItem('tap_charge_id');
+                commandeId = localStorage.getItem('commande_paiement_id');
+
+                const chargeId = tapId || savedTapId;
+
+                if (!chargeId || !commandeId) {
+                    setError('Paiement non trouvée');
+                    setLoading(false);
+                    return;
+                }
+
+                reponse = await paiementService.verifierPaiement(chargeId);
             }
-
-            const reponse = await paiementService.verifierPaiement(chargeId);
 
             if (reponse.success) {
                 setPaiementStatus(reponse.data);
@@ -57,7 +76,7 @@ const PaymentSuccess = () =>{
 
         } catch (error) {
             console.error('Erreur chargement paiement:', error);
-            setError('Erreur lors de la verification du paiement');
+            setError(error.response?.data?.message || 'Erreur lors de la verification du paiement');
             setLoading(false);
         }
     };
@@ -188,6 +207,30 @@ const PaymentSuccess = () =>{
                         <button 
                         onClick={() => navigate('/commandes')} 
                         className="btn btn-secondary"
+                        >
+                        Retour aux commandes
+                        </button>
+                    </div>
+            </div>
+        </div>
+        );
+    }
+
+    // paiement plus valable : commande annulée, ou une autre tentative de paiement a été lancée
+    if (paiementStatus?.statut === 'annule') {
+        return (
+        <div className="payment-success-page error">
+            <div className="payment-result">
+                <div className="result-icon error-icon">⚠️</div>
+                    <h1>Paiement non effectué</h1>
+                    <p className="error-message">
+                        Ce paiement n'est plus valable (commande annulée ou autre paiement en cours).
+                        Aucun montant n'a été débité.
+                    </p>
+                    <div className="actions">
+                        <button
+                        onClick={() => navigate('/commandes')}
+                        className="btn btn-primary"
                         >
                         Retour aux commandes
                         </button>

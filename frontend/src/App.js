@@ -61,6 +61,7 @@ function App() {
                   <Route path="/paiement/:commande_id" element={<Paiement />} />
                   <Route path="/payment/success" element={<PaymentSuccess />} />
                   <Route path="/payment/callback" element={<PaymentSuccess />} />
+                  <Route path="/paiement/paypal/retour" element={<PaymentSuccess />} />
                   <Route path="/forgot-password" element={<ForgotPassword />} />
                   <Route path="/reset-password" element={<ResetPassword />} />
                   <Route path="/admin/dashboard" element={ 

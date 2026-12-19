@@ -1,5 +1,5 @@
 import { useAuth } from '../context/AuthContext';
-import { useParams , useNavigate} from 'react-router-dom';
+import { useParams , useNavigate, useSearchParams} from 'react-router-dom';
 import commandeService from '../services/commandeService';
 import paiementService from '../services/paiementService';
 import './Paiement.css';
@@ -13,8 +13,11 @@ import { TAP_ACTIF } from '../utils/paiementConfig';
 const Paiement = () =>{
 
     const {commande_id} = useParams();
-    const{isAuthenticated} = useAuth();
+    const{isAuthenticated, loading : authLoading} = useAuth();
     const navigate = useNavigate();
+    // retour depuis PayPal après "Annuler" : PayPal ajoute ?token=... à l'URL
+    const [searchParams] = useSearchParams();
+    const retourPaypalAnnule = searchParams.has('token');
 
     const [ commande , SetCommande ] = useState(null);
     const [ loading , setLoading ] = useState(true);
@@ -22,14 +25,17 @@ const Paiement = () =>{
     const [ error , setError] = useState('');
 
     useEffect(() =>{
+        // attendre que l'authentification soit chargée (rechargement de page, retour de PayPal)
+        if(authLoading) return;
+
         if(!isAuthenticated){
-            navigate('/loading');
+            navigate('/login');
             return;
         }
 
         // fonction load commande à FAIRE
         loadCommande();
-    },[isAuthenticated , commande_id , navigate]);
+    },[authLoading , isAuthenticated , commande_id , navigate]);
 
     const loadCommande = async () => {
         try {
@@ -85,6 +91,27 @@ const Paiement = () =>{
             setProcessing(false);
         }
     };
+    const handlePayWithPaypal = async () => {
+        setProcessing(true);
+        setError('');
+
+        try {
+            // créer l'ordre PayPal (le montant est lu en base par le backend)
+            const response = await paiementService.initierPaypal(commande_id);
+
+            if (response.success && response.data.redirect_url) {
+                // rediriger vers PayPal pour valider le paiement
+                window.location.href = response.data.redirect_url;
+            } else {
+                throw new Error('Erreur lors de la création du paiement PayPal');
+            }
+        } catch (err) {
+            console.error('Erreur paiement PayPal:', err);
+            setError(err.response?.data?.message || 'Erreur lors du paiement PayPal');
+            setProcessing(false);
+        }
+    };
+
     if (loading) {
         return (
             <div className="paiement-page">
@@ -162,11 +189,28 @@ const Paiement = () =>{
             <div className="payment-methods">
                 <h2>Choisissez votre mode de paiement</h2>
 
-                {!TAP_ACTIF && (
+                {retourPaypalAnnule && (
                 <div className="payment-info">
-                <p>💡 Le paiement en ligne sera bientôt disponible.</p>
+                <p>Paiement PayPal annulé : aucun montant n'a été débité. Vous pouvez réessayer.</p>
                 </div>
                 )}
+
+                <button
+                className="payment-method-btn paypal-btn"
+                onClick={handlePayWithPaypal}
+                disabled={processing}
+                >
+                <div className="payment-method-content">
+                    <div className="payment-method-icon">
+                    🅿️
+                    </div>
+                    <div className="payment-method-info">
+                    <h3>Payer avec PayPal</h3>
+                    <p>Vous serez redirigé vers PayPal pour valider le paiement</p>
+                    </div>
+                </div>
+                {processing && <div className="spinner-small"></div>}
+                </button>
 
                 {TAP_ACTIF && (
                 <>
