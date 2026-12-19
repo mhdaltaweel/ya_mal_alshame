@@ -145,7 +145,7 @@ CREATE TABLE IF NOT EXISTS paiements(
     
     -- Informations du paiement
     montant DECIMAL(10,2) NOT NULL CHECK (montant > 0),
-    methode_paiement ENUM('carte_bancaire_en_ligne', 'especes') NOT NULL,
+    methode_paiement ENUM('carte_bancaire_en_ligne', 'especes','paypal') NOT NULL,
     statut ENUM('en_attente', 'reussi', 'echoue', 'rembourse', 'annule') DEFAULT 'en_attente',
     
     -- Références externes (Stripe, PayPal, etc.)
@@ -172,6 +172,8 @@ CREATE TABLE IF NOT EXISTS paiements(
     FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE RESTRICT,
     FOREIGN KEY (paiement_original_id) REFERENCES paiements(id) ON DELETE SET NULL
 );
+ALTER TABLE paiements
+    MODIFY methode_paiement ENUM('carte_bancaire_en_ligne', 'especes', 'paypal') NOT NULL;
 
 
 -- Table panier

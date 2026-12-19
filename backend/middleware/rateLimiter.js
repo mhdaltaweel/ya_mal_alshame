@@ -62,7 +62,17 @@ exports.commandeLimiter = rateLimit({
     windowMs : 10 * 60 * 1000, // 10 minutes
     max : 5, // 
     keyGenerator : (req) => String(req.userId), // limiter par userId
-    message : repose429('Trop de commandes créées, réessayez dans 10 minutes.') 
+    message : repose429('Trop de commandes créées, réessayez dans 10 minutes.')
+});
+
+// lancement d'un paiement (création d'un ordre PayPal) : 10 par utilisateur en 10 min
+// (doit etre placé APRES l'authMiddleware pour avoir req.userId)
+exports.paiementLimiter = rateLimit({
+    ...base,
+    windowMs : 10 * 60 * 1000, // 10 minutes
+    max : 10,
+    keyGenerator : (req) => String(req.userId), // limiter par userId
+    message : repose429('Trop de tentatives de paiement, réessayez dans 10 minutes.')
 });
 
 // filet golobal sur toute l'API : 300 requetes par IP en 15 min
