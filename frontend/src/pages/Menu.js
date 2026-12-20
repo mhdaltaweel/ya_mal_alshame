@@ -4,23 +4,29 @@ import ProduitCard from '../components/ProduitCard';
 import CategoryFilter from '../components/CategoryFilter';
 import menuService from '../services/menuService';
 
+// pour comparer sans accents, majuscules ni apostrophes :
+// « entrees » trouve « Entrées », « bœuf » trouve « boeuf »
+const normaliser = (texte) =>
+    texte
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/œ/g, 'oe')
+        .replace(/[’']/g, ' ');
+
 const Menu = () => {
     const [categories , setCategories] = useState([]);
-    const [produits , setProduits] = useState([]);
+    const [produits , setProduits] = useState([]); // tout le menu
     const [selectedCategory , setSelectedCategory] = useState(null);
     const [loading , setLoading] = useState(true);
     const [error , setError] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
 
-    // cherger les catégories au montage
+    // charger les catégories et tout le menu au montage :
+    // les catégories et la recherche filtrent ensuite sans rappeler le serveur
     useEffect(() =>{
         loadingCategories(); // fonction en base
-    },[]);
-
-    //charger les produits avec filltre de catégorie
-    useEffect(()=>{
         loadingProduits(); // fonction en base
-    },[selectedCategory]);
+    },[]);
 
     // loading categorie
     const loadingCategories = async () => {
@@ -36,7 +42,7 @@ const Menu = () => {
     // loading produit 
     const loadingProduits = async () =>{
         try {
-            const data = await menuService.getProduit(selectedCategory);
+            const data = await menuService.getProduit();
             setProduits(data);
             setLoading(false);
         } catch (error) {
@@ -47,32 +53,32 @@ const Menu = () => {
         }
     };
 
-    // pour la forum
-    const handleSearch = async (e) =>{
-        e.preventDefault();
-        if(searchTerm.trim() === ''){
-            loadingProduits();
-            return;
-        }
-
-        try {
-            setLoading(true);
-            const data = await menuService.searchProduits(searchTerm);
-            setProduits(data);
-            setSelectedCategory(null);
-            setLoading(false);
-        } catch (error) {
-            console.error('erreur lors de la recherche',error);
-            setError('erreur lors de la recherche');
-            setLoading(false);
-        }
+    // recherche en direct, à chaque lettre, dans tout le menu
+    const handleSearch = (e) =>{
+        setSearchTerm(e.target.value);
+        setSelectedCategory(null);
     };
 
-    // pour la forum
+    // touche Entrée : ne pas recharger la page, et fermer le clavier du téléphone
+    const handleSubmit = (e) =>{
+        e.preventDefault();
+        document.activeElement.blur();
+    };
+
+    // choisir une catégorie efface la recherche
     const handleCategorySelect = (categorieId) =>{
         setSelectedCategory(categorieId);
-        setLoading(true);
+        setSearchTerm('');
     };
+
+    // produits affichés : chaque mot cherché doit être dans le nom, la catégorie ou la description
+    const categorie = categories.find((c) => c.id === selectedCategory);
+    const mots = normaliser(searchTerm).split(/\s+/).filter(Boolean);
+    const produitsAffiches = produits.filter((p) => {
+        if(categorie && p.categorie_nom !== categorie.nom) return false;
+        const texte = normaliser(`${p.nom} ${p.categorie_nom} ${p.description || ''}`);
+        return mots.every((mot) => texte.includes(mot));
+    });
 
     return(
         <div className="menu-page">
@@ -83,17 +89,16 @@ const Menu = () => {
                 Découvrez nos délicieux produits du restaurant Ya Mal Al Sham
             </p>
 
-            <form onSubmit={handleSearch} className="search-form">
+            <form onSubmit={handleSubmit} className="search-form">
             <input
-                type="text"
-                placeholder="Rechercher un produit..."
+                type="search"
+                enterKeyHint="search"
+                placeholder="🔍 Rechercher un produit..."
+                aria-label="Rechercher un produit"
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={handleSearch}
                 className="search-input"
             />
-            <button type="submit" className="search-btn">
-                🔍 Rechercher
-            </button>
             </form>
         </div>
         </div>
@@ -114,17 +119,21 @@ const Menu = () => {
             <div className="spinner"></div>
                 <p>Chargement des porduits...</p>
             </div>
-        ) : produits.length === 0 ? (
-            <div className="no-results">
-                <p>Aucun produit trouvé</p>
-            </div>
         ) : (
             <>
-            <div className="produits-count">
-                {produits.length} produit{produits.length > 1 ? 's' : ''} disponible{produits.length > 1 ? 's' : ''}
+            <div aria-live="polite">
+            {produitsAffiches.length === 0 ? (
+                <div className="no-results">
+                    <p>Aucun produit trouvé{searchTerm.trim() && ` pour « ${searchTerm.trim()} »`}</p>
+                </div>
+            ) : (
+                <div className="produits-count">
+                    {produitsAffiches.length} produit{produitsAffiches.length > 1 ? 's' : ''} disponible{produitsAffiches.length > 1 ? 's' : ''}
+                </div>
+            )}
             </div>
             <div className="produits-grid">
-                {produits.map((produit) => (
+                {produitsAffiches.map((produit) => (
                     <ProduitCard key={produit.id} produit={produit} />
                 ))}
             </div>

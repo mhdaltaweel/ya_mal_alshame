@@ -75,7 +75,7 @@ const MesCommandes = () => {
 
   const getStatusLabel = (status) => {
     const labels = {
-      'en_attente': '⏳ En attente',
+      'en_attente': '⏳ En attente de paiement',
       'payee': '✓ Payée',
       'en_livraison': '🚚 En livraison'//,
       /*'annulee': '❌ Annulée'*/
@@ -179,6 +179,11 @@ const MesCommandes = () => {
                 </div>
 
                 <div className="commande-footer">
+                  {commande.status === 'en_attente' && (
+                    <Link to={`/paiement/${commande.id}`} className="btn btn-payment">
+                      💳 Payer maintenant
+                    </Link>
+                  )}
                   <Link 
                     to={`/commande/${commande.id}`} 
                     className="btn btn-details"

@@ -2,6 +2,16 @@
   text-align: center;
 }
 
+/* bouton "Payer maintenant" : Mes commandes et détail d'une commande */
+.btn-payment {
+  background: #1e7e34;
+  color: white;
+}
+
+.btn-payment:hover {
+  background: #19692c;
+}
+
 .App-logo {
   height: 40vmin;
   pointer-events: none;

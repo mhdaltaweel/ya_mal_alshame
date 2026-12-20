@@ -30,6 +30,16 @@
   animation: scaleIn 0.5s ease;
 }
 
+/* .confirmation-header devant : .success-icon existe aussi dans PaymentSuccess.css */
+.confirmation-header .icone-en_attente {
+  background: #fff3cd;
+}
+
+.confirmation-header .icone-annulee {
+  background: #f8d7da;
+  color: #dc3545;
+}
+
 @keyframes scaleIn {
   from {
     transform: scale(0);
@@ -80,6 +90,24 @@
   padding: 40px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
   animation: fadeInUp 0.6s ease 0.2s backwards;
+}
+
+/* rappel en haut de page tant que la commande n'est pas payée */
+.rappel-paiement {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: #fff3cd;
+  color: #856404;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+  text-align: left;
+}
+
+.rappel-paiement .btn {
+  flex-shrink: 0;
 }
 
 .section {
@@ -298,6 +326,11 @@
 
   .confirmation-content {
     padding: 25px;
+  }
+
+  .rappel-paiement {
+    flex-direction: column;
+    text-align: center;
   }
 
   .actions {

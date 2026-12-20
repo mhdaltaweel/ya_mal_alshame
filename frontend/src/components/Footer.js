@@ -38,10 +38,10 @@ const Footer = () => {
         <div className="footer-section">
           <h4>Contact</h4>
           <p className="footer-contact">
-            📞 +216 XX XXX XXX
+            📞 +33 XX XXX XXX
           </p>
           <p className="footer-contact">
-            📧 info@yamalshame.tn
+            📧 info@yamalshame.fr
           </p>
           <div className="footer-socials">
             <a href="www.google.com" className="social-link">Facebook</a>

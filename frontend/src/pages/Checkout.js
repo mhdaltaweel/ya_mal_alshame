@@ -83,8 +83,8 @@ const Checkout = () =>{
 
                 // refresher le panier
                 await refrechPanier();
-                //rediriger vers la page de cofimation
-                navigate(`/commande/confirmation/${reponse.data.commande_id}`);
+                // aller directement au paiement : la commande n'est confirmée qu'une fois payée
+                navigate(`/paiement/${reponse.data.commande_id}`);
             }
         } catch (error) {
             console.error('Erreur création commande:', error);

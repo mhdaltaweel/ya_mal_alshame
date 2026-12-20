@@ -48,6 +48,13 @@
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
+/* .search-form devant : ne concerne que le menu, pas la recherche de la page admin Clients */
+.search-form .search-input {
+    appearance: textfield; /* sinon Safari impose son propre style aux champs "search" */
+    font-size: 16px; /* en dessous, l'iPhone zoome quand on touche le champ */
+}
+
+/* plus utilisé dans le menu, mais la page admin Clients reprend ce style */
 .search-btn {
     padding: 14px 30px;
     background-color: white;
