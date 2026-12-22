@@ -32,6 +32,9 @@ npm test                    # Run tests
 # Import the database schema
 mysql -u root -p < backend/database.sql
 
+# copier les données de ma base locale
+mysqldump -u root -p --no-create-info --complete-insert ya_mal_alshame > data.sql
+
 # Connect to MySQL and use the database
 mysql -u root -p
 USE ya_mal_alshame;
