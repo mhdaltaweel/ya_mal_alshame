@@ -6,4 +6,5 @@
     { "source": "/api/:path*", "destination": "https://ya-mal-alshame.onrender.com/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
+  
 }
