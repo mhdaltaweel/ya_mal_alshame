@@ -35,6 +35,14 @@ exports.createCommande = async (req,res) =>{
                 message : ' votre panier est vide'
             });
         }
+        
+        // aucune ligne vide ou négative, même si elle est déjà en base
+        if(panierItems.some(item => !(item.quantite >= 1))){
+            return res.status(400).json({
+                success : false ,
+                message : 'panier invalide, videz-le et recommencez'
+            });
+        }
 
         // verifier l'adresses pour livraison
         if(type_commande === 'livraison' && !adresse_livraison){

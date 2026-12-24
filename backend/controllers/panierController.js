@@ -1,6 +1,13 @@
 const Panier = require('../models/Panier');
 const Produit = require('../models/Produit');
 
+// quantité acceptée : un nombre entier de 1 à 99
+// retourne le nombre à utiliser, ou null si la valeur est refusée ("-9abc", 0.4, "abc"...)
+const lireQuantite = (valeur) => {
+    const q = Number(valeur);
+    return Number.isInteger(q) && q >= 1 && q <= 99 ? q : null;
+};
+
 // chercher le apnier de l'utilisateur
 exports.getPanier = async (req, res) =>{
     try {
@@ -30,10 +37,11 @@ exports.getPanier = async (req, res) =>{
 exports.addToPanier = async (req,res) =>{
     try {
         const userId = req.userId;
-        const {produit_id , quantite} = req.body;
+        const {produit_id } = req.body;
+        const quantite = lireQuantite(req.body.quantite);
 
         // validation
-        if(!produit_id || !quantite || quantite <=0 ){
+        if(!produit_id || !quantite  ){
             return res.status(400).json({
                 success : false , 
                 message :'donnees invalides'
@@ -81,10 +89,10 @@ exports.updateQuantite = async (req , res) => {
     try {
         const userId = req.userId;
         const {itemId} = req.params;
-        const {quantite} = req.body;
+        const quantite = lireQuantite(req.body.quantite);
 
         // validation
-        if(!quantite || quantite <= 0){
+        if(!quantite ){
             return res.status(400).json({
                 success : false , 
                 message :'quantité invalides'
