@@ -208,9 +208,9 @@ const GestionProduits = () =>{
                                             <Link to={`/admin/produits/${produit.id}/edit`} className='edit-btn'>
                                             Modifier
                                             </Link>
-                                            {/* <button className='delete-btn' onClick={()=> handleDelete(produit.id,produit.nom)}>
+                                            {<button className='delete-btn' onClick={()=> handleDelete(produit.id,produit.nom)}>
                                             Supprimer
-                                            </button> */}
+                                            </button> }
 
                                         </>
                                     )}
