@@ -213,7 +213,7 @@ exports.forgotPassword = async (req , res) =>{
         // envoye le mail avec le lien de réinitialisation
         const mailOption = {
             to : user.email,
-            from : 'Réinitialisation de votre mot de passe - Yamal AlShame',
+            from : `"${process.env.MAILTRAP_FROM_NAME}" <${process.env.MAILTRAP_FROM_EMAIL}>`,
             subject :'Yamal AlShame réinitialiser votre mot de passe' ,
             html : emailHtml
         };
