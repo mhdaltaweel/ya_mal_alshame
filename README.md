@@ -2,6 +2,67 @@
 
 Restaurant online ordering system built with React and Node.js/Express.
 
+
+## Comptes de démonstration
+
+Ce site est une démo.
+
+Merci d'utiliser un faux nom, un faux téléphone et une fausse adresse.
+
+Les paiements PayPal sont en mode test (sandbox).
+
+| Rôle       | Email                       | Mot de passe |
+|------------|-----------------------------|--------------|
+| Client     | client.demo@example.com     | 123456789    |
+| Admin      | admin.demo@example.com      | 123456789    |
+| SuperAdmin | superadmin.demo@example.com | 123456789    |
+
+Le premier chargement peut prendre environ une minute (hébergement gratuit).
+
+### Tester « Mot de passe oublié »
+
+Cette fonctionnalité envoie un vrai email. Elle ne marche pas avec les comptes
+de démonstration, car leurs adresses sont fictives.
+
+Pour la tester, créez un compte avec une adresse email à laquelle vous avez accès,
+de préférence une adresse temporaire : les comptes admin de démonstration étant
+publics, les autres visiteurs peuvent voir les adresses inscrites.
+
+Le lien reçu est valable 30 minutes. Pensez à vérifier vos spams.
+
+
+## Fonctionnalités
+
+### Client
+- Inscription, connexion et mot de passe oublié par email
+- Menu par catégories et recherche de produits
+- Panier : ajouter, modifier les quantités, supprimer
+- Commande et paiement PayPal (sandbox)
+- Historique, détails et annulation de ses commandes
+
+### Admin
+- Tableau de bord avec statistiques
+- Notifications en temps réel à chaque nouvelle commande
+- Gestion des commandes : accepter, mettre en livraison, annuler
+- Consultation des produits et changement de leur disponibilité
+
+### SuperAdmin
+Tout ce que fait l'Admin, avec en plus :
+- Création et modification des produits, prix et promotions
+- Rapports de ventes par jour, semaine, mois, date précise ou période personnalisée
+- Export des rapports en **PDF** : résumé, répartition par type de commande, évolution journalière et top 10 des produits
+- Export des rapports en **Excel** : feuilles séparées pour le résumé, les top produits, l'évolution et la liste des commandes
+- Consultation des clients et de leurs commandes
+
+### Tester les notifications en temps réel
+1. Connectez-vous en Admin ou SuperAdmin dans un navigateur.
+2. Connectez-vous en Client dans une fenêtre privée et passez une commande.
+3. La notification apparaît côté admin, sans recharger la page.
+
+## Technologies
+React 19, Node.js, Express 5, MySQL / TiDB, JWT, SSE, PayPal, Brevo.
+Hébergement : Vercel (frontend) et Render (backend).
+
 **Backend**: `cd backend && npm run dev` | **Frontend**: `cd frontend && npm start`
 
 **Development Commands**

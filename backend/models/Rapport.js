@@ -13,10 +13,10 @@ class Rapport {
                 -- c'est null pour éviter l'erreur de calcule la moyenne
                 AVG (CASE WHEN status NOT IN ( 'annulee' , 'en_attente' ) THEN total_prix ELSE NULL END) as panier_moyen,
                 SUM(CASE WHEN status = 'en_attente' THEN 1 ELSE 0 END) as en_attente,
-                SUM (CASE WHEN status = 'payee' THEN 1 ELSE 0 END ) as payee,
-                SUM (CASE WHEN status = 'acceptee' THEN 1 ELSE 0 END ) as acceptee,
-                SUM (CASE WHEN status = 'en_livraison' THEN 1 ELSE 0 END) as en_livraison,
-                SUM (CASE WHEN status = 'annulee' THEN 1 ELSE 0 END) as commandes_annulees
+                SUM(CASE WHEN status = 'payee' THEN 1 ELSE 0 END ) as payee,
+                SUM(CASE WHEN status = 'acceptee' THEN 1 ELSE 0 END ) as acceptee,
+                SUM(CASE WHEN status = 'en_livraison' THEN 1 ELSE 0 END) as en_livraison,
+                SUM(CASE WHEN status = 'annulee' THEN 1 ELSE 0 END) as commandes_annulees
             FROM commandes
             WHERE DATE(date_commande) = ?
         `;
@@ -40,7 +40,7 @@ class Rapport {
         // detailes par type de commande
         const typeQuery = `
             SELECT type_commande , COUNT(*) as nombre ,
-                    SUM (total_prix) as montant
+                    SUM(total_prix) as montant
             FROM commandes
             WHERE DATE(date_commande) = ? AND status NOT IN ( 'annulee' , 'en_attente' )
             GROUP BY type_commande
@@ -153,7 +153,13 @@ class Rapport {
         const now = new Date();
         let dateDebut, dateFin;
 
-        const format = (d) => d.toISOString(); // YYYY-MM-DD
+        // const format = (d) => d.toISOString(); // YYYY-MM-DD
+        // YYYY-MM-DD
+        const format = (d) => {
+            const mois = String(d.getMonth() + 1).padStart(2, '0');
+            const jour = String(d.getDate()).padStart(2, '0');
+            return `${d.getFullYear()}-${mois}-${jour}`;
+        };
 
         switch (periode) {
             case 'jour':
@@ -162,7 +168,7 @@ class Rapport {
                 break;
             case 'semaine':
                 const monday = new Date(now);
-                monday.setDate(now.getDate() - now.getDay() + 1);
+                monday.setDate(now.getDate() - (now.getDay() + 6) % 7);
                 dateDebut = format(monday);
                 dateFin = format(now);
                 break;
