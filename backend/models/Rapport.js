@@ -11,7 +11,7 @@ class Rapport {
                 -- excluent mtn en_attente et annulee
                 SUM(CASE WHEN status NOT IN ( 'annulee' , 'en_attente' ) THEN total_prix ELSE 0 END) as total_ventes,
                 -- c'est null pour éviter l'erreur de calcule la moyenne
-                AVG (CASE WHEN status NOT IN ( 'annulee' , 'en_attente' ) THEN total_prix ELSE NULL END) as panier_moyen,
+                AVG(CASE WHEN status NOT IN ( 'annulee' , 'en_attente' ) THEN total_prix ELSE NULL END) as panier_moyen,
                 SUM(CASE WHEN status = 'en_attente' THEN 1 ELSE 0 END) as en_attente,
                 SUM(CASE WHEN status = 'payee' THEN 1 ELSE 0 END ) as payee,
                 SUM(CASE WHEN status = 'acceptee' THEN 1 ELSE 0 END ) as acceptee,
